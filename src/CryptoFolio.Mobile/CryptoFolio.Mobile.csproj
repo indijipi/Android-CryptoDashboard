@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<!-- Cible Windows réservée aux tests sur PC : dotnet build -p:CfWindows=true -->
+		<TargetFrameworks Condition="'$(CfWindows)' == 'true'">net10.0-windows10.0.19041.0</TargetFrameworks>
+		<WindowsPackageType>None</WindowsPackageType>
+		<SupportedOSPlatformVersion Condition="'$(CfWindows)' == 'true'">10.0.17763.0</SupportedOSPlatformVersion>
+		<TargetPlatformMinVersion Condition="'$(CfWindows)' == 'true'">10.0.17763.0</TargetPlatformMinVersion>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>CryptoFolio.Mobile</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>CryptoDashboard</ApplicationTitle>
+		<ApplicationId>com.cryptodashboard.app</ApplicationId>
+		<ApplicationDisplayVersion>1.7.5</ApplicationDisplayVersion>
+		<ApplicationVersion>22</ApplicationVersion>
+
+		<!-- Android 8.0 minimum ; le Z Fold 6 est sous Android 14+ -->
+		<SupportedOSPlatformVersion Condition="'$(CfWindows)' != 'true'">26.0</SupportedOSPlatformVersion>
+		<!-- Le Z Fold 6 (et presque tous les téléphones récents) est en ARM 64 bits : APK plus léger -->
+		<RuntimeIdentifiers Condition="'$(CfWindows)' != 'true'">android-arm64</RuntimeIdentifiers>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' == 'Release'">
+		<!-- APK (installation directe) + AAB (Google Play Store) -->
+		<AndroidPackageFormats>aab;apk</AndroidPackageFormats>
+		<!-- EF Core utilise la réflexion : pas de suppression de code (« trimming ») pour éviter tout plantage. -->
+		<PublishTrimmed>false</PublishTrimmed>
+		<AndroidLinkMode>None</AndroidLinkMode>
+		<RunAOTCompilation>false</RunAOTCompilation>
+		<AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+		<!-- Signature : voir android-signing\README.md (fichier keystore et mot de passe locaux, jamais dans le dépôt). -->
+		<AndroidKeyStore Condition="'$(CF_KEYSTORE)' != ''">true</AndroidKeyStore>
+		<AndroidSigningKeyStore>$(CF_KEYSTORE)</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>cryptofolio</AndroidSigningKeyAlias>
+		<AndroidSigningKeyPass>env:CF_KEYSTORE_PASS</AndroidSigningKeyPass>
+		<AndroidSigningStorePass>env:CF_KEYSTORE_PASS</AndroidSigningStorePass>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0E1426" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0E1426" BaseSize="160,160" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Formatage partagé avec l'application Windows (nombres « 12 768,00 $ », pourcentages…) -->
+		<Compile Include="..\CryptoFolio.App\Services\Display.cs" Link="Shared\Display.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\Themes.cs" Link="Shared\Themes.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\SellPlanner.cs" Link="Shared\SellPlanner.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\MarketBoard.cs" Link="Shared\MarketBoard.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\CoinSheet.cs" Link="Shared\CoinSheet.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\PerformanceBoard.cs" Link="Shared\PerformanceBoard.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\ImportSummary.cs" Link="Shared\ImportSummary.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\AlertsBoard.cs" Link="Shared\AlertsBoard.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\HelpContent.cs" Link="Shared\HelpContent.cs" />
+		<Compile Include="..\CryptoFolio.App\Services\SharedStrings.cs" Link="Shared\SharedStrings.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\CryptoFolio.Core\CryptoFolio.Core.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+	</ItemGroup>
+
+	<!-- Mise à jour des cours et alertes en arrière-plan (WorkManager), Android uniquement -->
+	<ItemGroup Condition="'$(CfWindows)' != 'true'">
+		<PackageReference Include="Xamarin.AndroidX.Work.Runtime" Version="2.10.5" />
+		<!-- WorkManager tire Lifecycle 2.9.4 : toute la famille Lifecycle est alignée sur cette version (NU1608). -->
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.Runtime.Ktx.Android" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModel.Ktx" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.Lifecycle.ViewModelSavedState.Android" Version="2.9.4" />
+		<PackageReference Include="Xamarin.AndroidX.SavedState.SavedState.Ktx" Version="1.3.3" />
+	</ItemGroup>
+
+  <!-- Date de la version, affichée dans « À propos ». -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$([System.DateTime]::Now.ToString("yyyy-MM-dd"))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+</Project>

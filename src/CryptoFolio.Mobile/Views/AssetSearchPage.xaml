@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:s="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             x:Class="CryptoFolio.Mobile.Views.AssetSearchPage"
+             x:DataType="vm:AssetSearchVm"
+             SafeAreaEdges="All">
+    <Grid RowDefinitions="Auto,Auto,*" Padding="0,0,0,12" MaximumWidthRequest="640">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="4,8,12,0">
+            <Button Text="{x:Static s:Icons.Close}" Style="{StaticResource IconButton}" Command="{Binding CancelCommand}" SemanticProperties.Description="{ms:T 'Fermer'}" />
+            <Label Grid.Column="1" Text="{ms:T 'Ajouter un token'}" Style="{StaticResource Title}" FontSize="20" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="{ms:T 'Saisie manuelle'}" FontSize="12" Command="{Binding ToggleManualCommand}" />
+        </Grid>
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,8" Spacing="6" IsVisible="{Binding Manual, Converter={StaticResource Not}}">
+            <SearchBar Text="{Binding Query}" Placeholder="{ms:T 'Symbole ou nom'}" SearchCommand="{Binding SearchCommand}" />
+            <Label Text="{Binding Message}" Style="{StaticResource Caption}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Results}" SelectionMode="None" Margin="16,0" IsVisible="{Binding Manual, Converter={StaticResource Not}}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CoinItem">
+                    <Grid ColumnDefinitions="90,*,Auto" Padding="4,12">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssetSearchVm}}, Path=PickCommand}" CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Label Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
+                        <Label Grid.Column="1" Text="{Binding Name}" LineBreakMode="TailTruncation" />
+                        <Label Grid.Column="2" Text="{Binding Rank}" Style="{StaticResource Caption}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <VerticalStackLayout Grid.Row="1" Grid.RowSpan="2" Padding="16,8" Spacing="8" IsVisible="{Binding Manual}">
+            <Label Text="{ms:T 'Pour un token introuvable dans la recherche : son cours ne sera pas mis à jour automatiquement.'}" Style="{StaticResource Caption}" />
+            <Label Text="{ms:T 'Symbole'}" Style="{StaticResource Caption}" />
+            <Entry Text="{Binding ManualSymbol}" Placeholder="{ms:T 'ex. MEMO'}" />
+            <Label Text="{ms:T 'Nom'}" Style="{StaticResource Caption}" />
+            <Entry Text="{Binding ManualName}" />
+            <Label Text="{ms:T 'Cours actuel en USD (facultatif)'}" Style="{StaticResource Caption}" />
+            <Entry Text="{Binding ManualPrice}" Keyboard="Numeric" />
+            <Button Text="{ms:T 'Ajouter'}" Style="{StaticResource Primary}" Command="{Binding AddManualCommand}" />
+            <Label Text="{Binding Message}" Style="{StaticResource Caption}" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

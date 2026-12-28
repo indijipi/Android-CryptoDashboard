@@ -1,0 +1,115 @@
+<UserControl x:Class="CryptoFolio.App.Views.TransactionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CryptoFolio.App.Services"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:CryptoFolio.App.ViewModels">
+    <UserControl.Resources>
+        <Style x:Key="Num" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0" />
+        </Style>
+        <Style x:Key="Cell" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Resources>
+    <UserControl.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding AddCommand}" CommandParameter="Buy" />
+    </UserControl.InputBindings>
+    <DockPanel Margin="0,0,24,16">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Bottom">
+                <ui:Button Content="{l:T 'Achat'}" Icon="{ui:SymbolIcon Add24}" Appearance="Primary" Command="{Binding AddCommand}" CommandParameter="Buy" ToolTip="{l:T 'Ctrl+N'}" />
+                <ui:Button Content="{l:T 'Vente'}" Margin="6,0,0,0" Command="{Binding AddCommand}" CommandParameter="Sell" />
+                <ui:Button Content="{l:T 'Swap'}" Margin="6,0,0,0" Icon="{ui:SymbolIcon ArrowSwap24}" Command="{Binding AddCommand}" CommandParameter="Swap" />
+                <ui:Button Content="{l:T 'Transfert'}" Margin="6,0,0,0" Command="{Binding AddCommand}" CommandParameter="Transfer" />
+                <ui:Button Content="{l:T 'Staking'}" Margin="6,0,0,0" Command="{Binding AddCommand}" CommandParameter="Staking"
+                           ToolTip="{l:T 'Intérêts de staking : ajoutés sans coût, ils font baisser le prix moyen'}" />
+                <ui:Button Content="{l:T 'Récompense'}" Margin="6,0,0,0" Command="{Binding AddCommand}" CommandParameter="Reward" />
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="{l:T 'Opérations'}" Style="{StaticResource PageTitle}" />
+                <TextBlock Text="{l:T 'Le journal de tous vos achats, ventes, swaps et transferts. C’est la seule saisie à faire : tout le reste est calculé.'}"
+                           Style="{StaticResource PageSubtitle}" />
+            </StackPanel>
+        </DockPanel>
+
+        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+            <ui:TextBox Width="240" PlaceholderText="{l:T 'Rechercher…'}" Icon="{ui:SymbolIcon Search24}" Margin="0,0,8,0"
+                        Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" />
+            <ComboBox Width="170" ItemsSource="{Binding KindFilters}" SelectedItem="{Binding KindFilter}" Margin="0,0,8,0" />
+            <ComboBox Width="170" ItemsSource="{Binding AssetFilters}" SelectedItem="{Binding AssetFilter}" Margin="0,0,8,0" />
+            <ComboBox Width="190" ItemsSource="{Binding WalletFilters}" SelectedItem="{Binding WalletFilter}" />
+        </WrapPanel>
+
+        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel>
+                <TextBlock Text="{Binding Summary}" Style="{StaticResource Caption}" />
+                <ItemsControl ItemsSource="{Binding Warnings}" Margin="0,6,0,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Foreground="{DynamicResource CfWarningBrush}" FontSize="12" TextWrapping="Wrap">
+                                <Run Text="⚠ " /><Run Text="{Binding Mode=OneWay}" />
+                            </TextBlock>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <Grid>
+            <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" AutoGenerateColumns="False" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" HeadersVisibility="Column"
+                      GridLinesVisibility="None" RowHeight="40" MouseDoubleClick="Grid_MouseDoubleClick" PreviewKeyDown="Grid_PreviewKeyDown">
+                <DataGrid.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem Header="{l:T 'Modifier'}" Command="{Binding EditCommand}" InputGestureText="{l:T 'Entrée'}" />
+                        <MenuItem Header="{l:T 'Dupliquer'}" Command="{Binding DuplicateCommand}" />
+                        <Separator />
+                        <MenuItem Header="{l:T 'Supprimer'}" Command="{Binding DeleteCommand}" InputGestureText="{l:T 'Suppr'}" />
+                    </ContextMenu>
+                </DataGrid.ContextMenu>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="{l:T 'Date'}" Binding="{Binding DateText}" SortMemberPath="Date" Width="100" ElementStyle="{StaticResource Cell}" />
+                    <DataGridTemplateColumn Header="{l:T 'Type'}" SortMemberPath="Kind" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:TxRow}">
+                                <Border CornerRadius="10" Padding="10,2" Margin="6,0" HorizontalAlignment="Left" VerticalAlignment="Center" BorderThickness="1"
+                                        BorderBrush="{Binding KindBrush}">
+                                    <TextBlock Text="{Binding Kind}" Foreground="{Binding KindBrush}" FontSize="12" />
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="{l:T 'Détail'}" Binding="{Binding Description}" Width="2*" MinWidth="200" ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{l:T 'Wallet'}" Binding="{Binding Wallet}" Width="1.2*" MinWidth="120" ElementStyle="{StaticResource Cell}" />
+                    <DataGridTextColumn Header="{l:T 'Montant'}" Binding="{Binding ValueText}" SortMemberPath="Value" Width="120" ElementStyle="{StaticResource Num}" />
+                    <DataGridTextColumn Header="{l:T 'Prix unitaire'}" Binding="{Binding UnitPriceText}" Width="150" ElementStyle="{StaticResource Num}" CanUserSort="False" />
+                    <DataGridTextColumn Header="{l:T 'Frais'}" Binding="{Binding FeeText}" Width="90" ElementStyle="{StaticResource Num}" CanUserSort="False" />
+                    <DataGridTextColumn Header="{l:T 'Note'}" Binding="{Binding Note}" Width="1.3*" MinWidth="100">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Cell}">
+                                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                    <DataGridTemplateColumn Width="84" CanUserSort="False">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate DataType="{x:Type vm:TxRow}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Edit24}" Padding="6" ToolTip="{l:T 'Modifier'}"
+                                               Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                    <ui:Button Appearance="Transparent" Icon="{ui:SymbolIcon Delete24}" Padding="6" ToolTip="{l:T 'Supprimer'}"
+                                               Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:v="clr-namespace:CryptoFolio.Mobile.Views"
+             xmlns:s="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             x:Class="CryptoFolio.Mobile.Views.TransactionsView"
+             x:DataType="vm:TransactionsVm">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <v:PageHeader Title="{ms:T 'Opérations'}" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="12,0,12,8">
+            <SearchBar Text="{Binding Search}" Placeholder="{ms:T 'Rechercher'}" />
+            <Picker Grid.Column="1" ItemsSource="{Binding KindFilters}" SelectedItem="{Binding KindFilter}" WidthRequest="150" Title="{ms:T 'Type'}" />
+        </Grid>
+
+        <CollectionView x:Name="List" Grid.Row="2" ItemsSource="{Binding Rows}" SelectionMode="None" Margin="12,0">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="1" VerticalItemSpacing="8" HorizontalItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.EmptyView>
+                <Label Text="{ms:T 'Aucune opération. Touchez + pour en ajouter une.'}" Style="{StaticResource Caption}" Margin="0,30" HorizontalTextAlignment="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.Footer>
+                <Label Style="{StaticResource Caption}" Margin="2,8,0,90">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Summary}" />
+                            <Span Text="&#10;" />
+                            <Span Text="{ms:T 'Touchez une opération pour la modifier ou la supprimer (ou faites-la glisser vers la gauche).'}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+            </CollectionView.Footer>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:TxItem">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems Mode="Reveal">
+                                <SwipeItem Text="{ms:T 'Dupliquer'}" BackgroundColor="#3A4250"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TransactionsVm}}, Path=DuplicateCommand}" CommandParameter="{Binding .}" />
+                                <SwipeItem Text="{ms:T 'Supprimer'}" BackgroundColor="#C0392B"
+                                           Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TransactionsVm}}, Path=DeleteCommand}" CommandParameter="{Binding .}" />
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+                        <Border Style="{StaticResource Card}" Padding="12,10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TransactionsVm}}, Path=EditCommand}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="2">
+                                <Border Grid.RowSpan="2" Stroke="{Binding KindColor}" StrokeThickness="1" StrokeShape="RoundRectangle 10"
+                                        Padding="8,2" VerticalOptions="Start" BackgroundColor="Transparent">
+                                    <Label Text="{Binding Kind}" TextColor="{Binding KindColor}" FontSize="11" />
+                                </Border>
+                                <Label Grid.Column="1" Text="{Binding Description}" FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                                <Label Grid.Column="2" Text="{Binding Amount}" HorizontalTextAlignment="End" />
+                                <Label Grid.Row="1" Grid.Column="1" Text="{Binding Wallet}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                <Label Grid.Row="1" Grid.Column="2" Text="{Binding Date}" Style="{StaticResource Caption}" HorizontalTextAlignment="End" />
+                                <Label Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Note}" FontSize="11" TextColor="{DynamicResource TextFaint}"
+                                       IsVisible="{Binding HasNote}" LineBreakMode="TailTruncation" />
+                            </Grid>
+                        </Border>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Bouton flottant « + » -->
+        <Button Grid.Row="2" Text="{x:Static s:Icons.Add}" FontFamily="MaterialIcons" FontSize="30" WidthRequest="60" HeightRequest="60" CornerRadius="30"
+                Padding="0" Style="{StaticResource Primary}" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,18,18"
+                Command="{Binding NewCommand}" SemanticProperties.Description="{ms:T 'Nouvelle opération'}" />
+    </Grid>
+</ContentView>

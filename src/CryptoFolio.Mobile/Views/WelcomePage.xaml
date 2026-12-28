@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:c="clr-namespace:CryptoFolio.Mobile.Controls"
+             x:Class="CryptoFolio.Mobile.Views.WelcomePage"
+             SafeAreaEdges="All">
+    <ScrollView c:FitWidth.Enabled="True">
+        <VerticalStackLayout Padding="20,28,20,30" Spacing="14" MaximumWidthRequest="720">
+            <Border BackgroundColor="#0E1426" Stroke="Transparent" StrokeShape="RoundRectangle 16" WidthRequest="72" HeightRequest="72" HorizontalOptions="Start" Padding="0">
+                <Image Source="logo.png" WidthRequest="72" HeightRequest="72" />
+            </Border>
+            <Label Text="{ms:T 'Bienvenue dans CryptoDashboard'}" FontSize="26" FontFamily="OpenSansSemibold" />
+            <Label Text="{ms:T 'Suivez votre portefeuille crypto simplement : valeur, plus-values, objectifs de vente, alertes et performance.'}"
+                   FontSize="15" TextColor="{DynamicResource TextDim}" />
+
+            <Border BackgroundColor="{DynamicResource AccentSoft}" Stroke="Transparent" StrokeShape="RoundRectangle 14" Padding="14,12">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{ms:T '🔒  Vos données restent sur votre téléphone'}" FontFamily="OpenSansSemibold" FontSize="15" />
+                    <Label FontSize="13" Text="{ms:T 'Pas de compte, pas de serveur, pas de publicité. Vos opérations ne quittent jamais votre appareil : seuls des cours publics sont téléchargés (CoinGecko, gratuit et sans inscription). Vous choisissez où vont vos sauvegardes.'}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{ms:T 'Par quoi voulez-vous commencer ?'}" Style="{StaticResource Section}" Margin="0,6,0,0" />
+
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnImport" /></Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{ms:T '📥  Importer un fichier'}" FontFamily="OpenSansSemibold" FontSize="16" />
+                    <Label Text="{ms:T 'Export CSV de Binance, Coinbase, Kraken, Bitpanda…'}" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnAdd" /></Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{ms:T '➕  Saisir mes achats'}" FontFamily="OpenSansSemibold" FontSize="16" />
+                    <Label Text="{ms:T 'Ajoutez vos achats un par un : crypto, quantité, prix payé.'}" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnRestore" /></Border.GestureRecognizers>
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{ms:T '🕘  Restaurer une sauvegarde'}" FontFamily="OpenSansSemibold" FontSize="16" />
+                    <Label Text="{ms:T 'Fichier .cfbackup venant de CryptoDashboard sur votre PC ou un autre téléphone.'}" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="{ms:T 'Découvrir l’application d’abord'}" Clicked="OnSkip" BackgroundColor="Transparent" TextColor="{DynamicResource Accent}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

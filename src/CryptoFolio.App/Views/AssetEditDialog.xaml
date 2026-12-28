@@ -1,0 +1,34 @@
+<ui:FluentWindow x:Class="CryptoFolio.App.Views.AssetEditDialog"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CryptoFolio.App.Services"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Width="460" SizeToContent="Height" ResizeMode="NoResize"
+                 WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+                 ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round">
+    <StackPanel>
+        <ui:TitleBar x:Name="Bar" ShowMaximize="False" ShowMinimize="False" />
+        <StackPanel Margin="24,4,24,24">
+            <TextBlock x:Name="Info" Style="{StaticResource Caption}" Margin="0,0,0,16" />
+
+            <TextBlock x:Name="TargetLabel" Style="{StaticResource FieldLabel}" />
+            <ui:TextBox x:Name="TargetBox" PlaceholderText="{l:T 'Laisser vide pour aucun objectif'}" />
+            <TextBlock Style="{StaticResource Caption}" Margin="0,4,0,14"
+                       Text="{l:T 'Prix auquel vous comptez vendre (la « Valeur finale » de l’Excel).'}" />
+
+            <StackPanel x:Name="ManualPanel" Visibility="Collapsed">
+                <TextBlock x:Name="PriceLabel" Style="{StaticResource FieldLabel}" />
+                <ui:TextBox x:Name="PriceBox" Margin="0,0,0,14" />
+            </StackPanel>
+
+            <TextBlock Text="{l:T 'Note'}" Style="{StaticResource FieldLabel}" />
+            <ui:TextBox x:Name="NotesBox" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70" PlaceholderText="{l:T 'ex. date de déblocage, stratégie…'}" />
+
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource CfNegativeBrush}" Margin="0,10,0,0" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <ui:Button Content="{l:T 'Annuler'}" IsCancel="True" Width="110" />
+                <ui:Button Content="{l:T 'Enregistrer'}" Appearance="Primary" IsDefault="True" Width="130" Margin="8,0,0,0" Click="Save_Click" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</ui:FluentWindow>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:c="clr-namespace:CryptoFolio.Mobile.Controls"
+             xmlns:v="clr-namespace:CryptoFolio.Mobile.Views"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             xmlns:s="clr-namespace:CryptoFolio.App.Services"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             x:Class="CryptoFolio.Mobile.Views.AlertsView"
+             x:DataType="vm:AlertsVm">
+    <Grid RowDefinitions="Auto,*">
+        <v:PageHeader Title="{ms:T 'Alertes'}" />
+        <ScrollView Grid.Row="1" c:FitWidth.Enabled="True">
+            <VerticalStackLayout Padding="12,0,12,24" Spacing="10">
+                <Label Text="{Binding Explanation}" Style="{StaticResource Caption}" Margin="4,0" />
+                <c:ResponsiveColumns MinColumnWidth="330" MaxColumns="2" Spacing="10">
+
+                    <!-- Interrupteur général -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="{ms:T 'Alertes activées'}" Style="{StaticResource Section}" VerticalOptions="Center" />
+                                <Switch Grid.Column="1" IsToggled="{Binding Board.AlertsEnabled}" OnColor="{DynamicResource Accent}" VerticalOptions="Center" />
+                            </Grid>
+                            <Label Text="{Binding Board.StatusText}" FontSize="13" />
+                            <Label Text="{Binding SwitchExplanation}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Nouvelle alerte -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="8" BindingContext="{Binding Board}" x:DataType="s:AlertsBoard">
+                            <Label Text="{ms:T 'Nouvelle alerte'}" Style="{StaticResource Section}" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Button Text="{Binding SelectedAsset, StringFormat='{0} ▾'}" FontSize="13"
+                                        Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AlertsVm}}, Path=PickAssetCommand}" />
+                                <Picker Grid.Column="1" ItemsSource="{Binding Directions}" SelectedIndex="{Binding DirectionIndex}" Title="{ms:T 'Sens'}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                                <Entry Text="{Binding Price}" Placeholder="{Binding PriceLabel}" Keyboard="Numeric" />
+                                <Picker Grid.Column="1" ItemsSource="{Binding RepeatOptions}" SelectedIndex="{Binding RepeatIndex}" Title="{ms:T 'Répéter'}" />
+                            </Grid>
+                            <Button Text="{ms:T 'Ajouter l’alerte'}" Style="{StaticResource Primary}" Command="{Binding AddCommand}" />
+                            <Label Text="{Binding CurrentPrice}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding Error}" TextColor="{DynamicResource Negative}" IsVisible="{Binding Error, Converter={StaticResource HasText}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Liste -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="6" BindingContext="{Binding Board}" x:DataType="s:AlertsBoard">
+                            <Label Text="{ms:T 'Mes alertes'}" Style="{StaticResource Section}" />
+                            <Label Text="{ms:T 'Aucune alerte pour l’instant.'}" Style="{StaticResource Caption}" IsVisible="{Binding IsEmpty}" />
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="8">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="s:AlertRow">
+                                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4" Padding="0,2">
+                                            <VerticalStackLayout VerticalOptions="Center">
+                                                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="14" />
+                                                <Label Text="{Binding Sub}" Style="{StaticResource Caption}" />
+                                            </VerticalStackLayout>
+                                            <Switch Grid.Column="1" IsToggled="{Binding IsOn, Mode=OneWay}" OnColor="{DynamicResource Accent}" VerticalOptions="Center"
+                                                    Toggled="OnRowToggled" />
+                                            <Button Grid.Column="2" Text="{x:Static ms:Icons.Delete}" Style="{StaticResource IconButton}" FontSize="20" Command="{Binding Delete}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </c:ResponsiveColumns>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentView>

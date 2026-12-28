@@ -1,0 +1,323 @@
+<UserControl x:Class="CryptoFolio.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CryptoFolio.App.Services"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:vm="clr-namespace:CryptoFolio.App.ViewModels">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,24,24">
+        <StackPanel MaxWidth="980" HorizontalAlignment="Left">
+            <TextBlock Text="{l:T 'Paramètres'}" Style="{StaticResource PageTitle}" />
+            <TextBlock Text="{Binding Stats}" Style="{StaticResource PageSubtitle}" Margin="0,0,0,18" />
+
+            <!-- Apparence -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Color24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Apparence'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <ItemsControl ItemsSource="{Binding ThemeChoices}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ThemeChoice}">
+                                <Button Command="{Binding Select}" Margin="0,0,10,10" Padding="0" Cursor="Hand" ToolTip="{Binding Name}"
+                                        Background="Transparent" BorderThickness="0">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <ContentPresenter />
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <Border Width="118" CornerRadius="10" Padding="8" Background="{Binding Surface}"
+                                            BorderBrush="{Binding Border}" BorderThickness="{Binding BorderThickness}">
+                                        <StackPanel>
+                                            <Grid Height="34">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition /><ColumnDefinition />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Background="{Binding Bg}" CornerRadius="6,0,0,6" />
+                                                <Border Grid.Column="1" Background="{Binding Accent}" CornerRadius="0,6,6,0" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding Name}" Foreground="{Binding Text}" FontSize="12" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <!-- Langue -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="LocalLanguage24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Langue · Language'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <ComboBox Width="360" HorizontalAlignment="Left" ItemsSource="{Binding LanguageChoices}" SelectedIndex="{Binding LanguageIndex}" />
+                    <TextBlock Text="{Binding LanguageNote}" Style="{StaticResource Caption}" Margin="0,6,0,0" Visibility="{Binding LanguageNote, Converter={StaticResource TextToVis}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Clé API -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Key24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Source des cours · clé CoinMarketCap (facultative)'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,-4,0,12">
+                        <Run Text="{l:T 'Sans clé, les cours viennent de CoinGecko : gratuit, sans compte, rien à configurer. Une clé CoinMarketCap est une option pour ceux qui en ont déjà une (offre gratuite « Basic »). La clé est chiffrée avec votre session Windows et n’est jamais stockée en clair. '}" /><Hyperlink Command="{Binding OpenCmcSiteCommand}"><Run Text="{l:T 'Obtenir ou régénérer ma clé'}" /></Hyperlink>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <PasswordBox x:Name="ApiKeyBox" Width="380" VerticalContentAlignment="Center" />
+                        <ui:Button Content="{l:T 'Vérifier et enregistrer'}" Appearance="Primary" Margin="8,0,0,0" Click="SaveKey_Click" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                        <ui:Button Content="{l:T 'Supprimer'}" Margin="8,0,0,0" Command="{Binding RemoveApiKeyCommand}"
+                                   Visibility="{Binding HasApiKey, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Caption}">
+                                <Setter Property="Text" Value="{Binding ApiStatus}" />
+                                <Style.Triggers>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding ApiStatus}" Value="" />
+                                            <Condition Binding="{Binding HasApiKey}" Value="True" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Text" Value="{l:T '✓ Une clé est enregistrée.'}" />
+                                    </MultiDataTrigger>
+                                    <MultiDataTrigger>
+                                        <MultiDataTrigger.Conditions>
+                                            <Condition Binding="{Binding ApiStatus}" Value="" />
+                                            <Condition Binding="{Binding HasApiKey}" Value="False" />
+                                        </MultiDataTrigger.Conditions>
+                                        <Setter Property="Text" Value="{l:T 'Aucune clé : les cours sont mis à jour via CoinGecko (gratuit, sans compte).'}" />
+                                    </MultiDataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                        <TextBlock Text="{l:T 'Mise à jour automatique des cours'}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                        <ComboBox Width="220" ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding AutoRefresh}" DisplayMemberPath="Label" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Import / sauvegarde -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="ArrowImport24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Données'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{l:T 'Sauvegarde complète'}" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                               Text="{l:T 'Un seul fichier .cfbackup contient toutes vos opérations, cryptos, wallets, l’historique, les paramètres et, si vous le souhaitez, la clé API protégée par un mot de passe. Restaurez-le sur un autre PC ou après une réinitialisation.'}" />
+                    <WrapPanel>
+                        <ui:Button Content="{l:T 'Exporter une sauvegarde…'}" Appearance="Primary" Icon="{ui:SymbolIcon Save24}" Command="{Binding ExportBackupCommand}" Margin="0,0,8,8" />
+                        <ui:Button Content="{l:T 'Restaurer une sauvegarde…'}" Icon="{ui:SymbolIcon History24}" Command="{Binding RestoreBackupCommand}" Margin="0,0,8,8" />
+                        <ui:Button Content="{l:T 'Ouvrir le dossier des données'}" Command="{Binding OpenDataFolderCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{l:T 'Import depuis une plateforme (CSV)'}" FontWeight="SemiBold" Margin="0,12,0,4" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10" Text="{Binding CsvHelp}" />
+                    <ui:Button Content="{l:T 'Importer un fichier CSV…'}" Appearance="Primary" Icon="{ui:SymbolIcon ArrowImport24}" Command="{Binding ImportCsvCommand}" Margin="0,0,8,8" />
+
+                    <TextBlock Text="{l:T 'Import depuis Excel'}" FontWeight="SemiBold" Margin="0,12,0,4" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,0,0,10"
+                               Text="{l:T 'Reprend vos positions depuis CryptosMacros.xlsm (feuilles TRANSACTIONS, DATA IMPORT-YT, WALLET et Listes Deroulantes). Le fichier n’est pas modifié et peut rester ouvert dans Excel.'}" />
+                    <ui:Button Content="{l:T 'Importer depuis Excel…'}" Icon="{ui:SymbolIcon ArrowImport24}" Command="{Binding ImportExcelCommand}" Margin="0,0,8,8" />
+                    <TextBlock Text="{Binding ImportStatus}" Style="{StaticResource Caption}" />
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,6,0,0">
+                        <Run Text="{l:T 'Emplacement : '}" /><Run Text="{Binding DataFolder, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <!-- Sauvegarde automatique -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="History24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Sauvegarde automatique'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,-4,0,12"
+                               Text="{l:T 'Une sauvegarde complète (.cfbackup) est faite automatiquement : à intervalle régulier, à la fermeture de l’application ou après chaque nouvelle opération. En mode manuel, utilisez « Sauvegarder maintenant ». Les plus anciennes sont supprimées pour ne garder que les plus récentes.'}" />
+
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="{l:T 'Quand sauvegarder'}" Style="{StaticResource FieldLabel}" />
+                            <ComboBox Width="300" ItemsSource="{Binding FrequencyOptions}" SelectedItem="{Binding AutoFrequency}" DisplayMemberPath="Label" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{l:T 'Sauvegardes conservées'}" Style="{StaticResource FieldLabel}" />
+                            <ui:TextBox Width="160" Text="{Binding AutoKeep, UpdateSourceTrigger=PropertyChanged}" ToolTip="{l:T 'Les plus anciennes sont supprimées au-delà de ce nombre (30 par défaut).'}" />
+                            <TextBlock Text="{Binding AutoKeepError}" Foreground="{DynamicResource CfNegativeBrush}" FontSize="12" Visibility="{Binding AutoKeepError, Converter={StaticResource TextToVis}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <CheckBox IsChecked="{Binding AutoDateInName}" Margin="0,12,0,0">
+                        <TextBlock Text="{l:T 'Ajouter la date au nom du fichier (sinon, un seul fichier remplacé à chaque sauvegarde)'}" TextWrapping="Wrap" />
+                    </CheckBox>
+                    <TextBlock Text="{l:T 'Destination'}" Style="{StaticResource FieldLabel}" Margin="0,14,0,4" />
+                    <ui:TextBox Text="{Binding AutoDestination, Mode=OneWay}" IsReadOnly="True" PlaceholderText="{l:T 'Aucun dossier choisi'}" />
+                    <WrapPanel Margin="0,8,0,0">
+                        <ui:Button Content="{l:T 'Choisir un dossier…'}" Icon="{ui:SymbolIcon Folder24}" Command="{Binding ChooseBackupFolderCommand}" Margin="0,0,8,8" />
+                        <ui:Button Content="{l:T 'Google Drive'}" Command="{Binding UseGoogleDriveCommand}" Margin="0,0,8,8"
+                                   Visibility="{Binding HasGoogleDrive, Converter={StaticResource BoolToVis}}"
+                                   ToolTip="{Binding GoogleDrivePath}" />
+                        <ui:Button Content="{l:T 'Ouvrir le dossier'}" Command="{Binding OpenBackupFolderCommand}" Margin="0,0,8,8" />
+                    </WrapPanel>
+
+                    <TextBlock Text="{l:T 'Clé API dans les sauvegardes'}" Style="{StaticResource FieldLabel}" Margin="0,8,0,4" />
+                    <DockPanel>
+                        <ui:Button DockPanel.Dock="Right" Content="{l:T 'Définir le mot de passe…'}" Icon="{ui:SymbolIcon Key24}" Command="{Binding SetBackupPasswordCommand}" Margin="12,0,0,0" />
+                        <TextBlock Text="{Binding BackupPasswordStatus}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                    </DockPanel>
+
+                    <DockPanel Margin="0,16,0,0">
+                        <ui:Button DockPanel.Dock="Right" Content="{l:T 'Sauvegarder maintenant'}" Appearance="Primary" Icon="{ui:SymbolIcon Save24}"
+                                   Command="{Binding BackupNowCommand}" Margin="12,0,0,0" />
+                        <TextBlock Text="{Binding AutoStatus}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AutoStatusIsError}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource CfNegativeBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Total investi en euros -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Money24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Total investi (€)'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource Caption}" Margin="0,-4,0,12"
+                               Text="{l:T 'La somme investie en euros depuis vos débuts dans la crypto. Elle part d’un montant de départ (votre historique avant CryptoDashboard, repris de WALLET!B3 lors de l’import Excel), puis chaque achat saisi dans l’application s’y ajoute automatiquement au taux EUR/USD du jour de la saisie.'}" />
+                    <TextBlock Text="{l:T 'Montant de départ (€)'}" Style="{StaticResource FieldLabel}" />
+                    <StackPanel Orientation="Horizontal">
+                        <ui:TextBox Width="200" Text="{Binding EurBase, UpdateSourceTrigger=PropertyChanged}" />
+                        <ui:Button Content="{l:T 'Enregistrer'}" Margin="8,0,0,0" Command="{Binding SaveEurBaseCommand}" />
+                        <TextBlock Text="{Binding EurMessage}" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding EurSummary}" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Wallets -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Wallet24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Wallets et exchanges'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="320" />
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <ListBox ItemsSource="{Binding WalletList}" SelectedItem="{Binding SelectedWallet}" Height="300"
+                                 BorderThickness="1" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Type, Converter={StaticResource Loc}}" Style="{StaticResource Caption}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="{l:T 'Nom'}" Style="{StaticResource FieldLabel}" />
+                            <!-- Liste des modèles proposés, ou saisie libre (Binance, Kraken…) -->
+                            <ComboBox IsEditable="True" IsTextSearchEnabled="False" ItemsSource="{Binding WalletNameSuggestions}"
+                                      Text="{Binding WalletName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,4" />
+                            <TextBlock Text="{l:T 'Choisissez un modèle dans la liste ou tapez un autre nom.'}" Style="{StaticResource Caption}" Margin="0,0,0,12" />
+                            <TextBlock Text="{l:T 'Type'}" Style="{StaticResource FieldLabel}" />
+                            <ComboBox ItemsSource="{Binding WalletTypeOptions}" SelectedItem="{Binding WalletType}" Margin="0,0,0,16">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={StaticResource Loc}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <StackPanel Orientation="Horizontal">
+                                <ui:Button Content="{l:T 'Enregistrer'}" Appearance="Primary" Command="{Binding SaveWalletCommand}" />
+                                <ui:Button Content="{l:T 'Nouveau'}" Margin="8,0,0,0" Icon="{ui:SymbolIcon Add24}" Command="{Binding NewWalletCommand}" />
+                                <ui:Button Content="{l:T 'Supprimer'}" Margin="8,0,0,0" Icon="{ui:SymbolIcon Delete24}" Command="{Binding DeleteWalletCommand}" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding WalletMessage}" Style="{StaticResource Caption}" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Aide -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="QuestionCircle24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'Aide'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Text="{l:T 'Toutes les fonctions expliquées pas à pas : démarrage, import, opérations, alertes, sauvegardes…'}" Style="{StaticResource Caption}" Margin="0,-4,0,10" TextWrapping="Wrap" />
+                    <ui:Button Content="{l:T 'Ouvrir le guide d’utilisation'}" Appearance="Primary" Icon="{ui:SymbolIcon BookOpen24}" Command="{Binding OpenHelpCommand}" HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+
+            <!-- À propos -->
+            <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <ui:SymbolIcon Symbol="Info24" Margin="0,0,8,10" />
+                        <TextBlock Text="{l:T 'À propos'}" Style="{StaticResource SectionTitle}" />
+                    </StackPanel>
+                    <TextBlock Text="CryptoDashboard" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding AboutVersion}" Margin="0,2,0,0" />
+                    <TextBlock Text="{Binding AboutDate}" Style="{StaticResource Caption}" />
+                    <TextBlock Text="{Binding AboutDescription}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    <TextBlock Margin="0,10,0,0" TextWrapping="Wrap">
+                        <Run Text="{Binding AboutContactLine, Mode=OneWay}" />
+                        <Hyperlink Command="{Binding MailContactCommand}"><Run Text="{Binding AboutEmail, Mode=OneWay}" /></Hyperlink>
+                    </TextBlock>
+                    <TextBlock Text="{Binding AboutCredits}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                    <TextBlock Text="{Binding AboutDisclaimer}" Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- Réinitialisation -->
+            <Border Style="{StaticResource Panel}" BorderBrush="{DynamicResource CfNegativeSoftBrush}">
+                <DockPanel>
+                    <ui:Button DockPanel.Dock="Right" Content="{l:T 'Réinitialiser…'}" Appearance="Danger" Icon="{ui:SymbolIcon Delete24}"
+                               Command="{Binding ResetCommand}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Warning24" Foreground="{DynamicResource CfNegativeBrush}" Margin="0,0,8,10" />
+                            <TextBlock Text="{l:T 'Réinitialiser l’application'}" Style="{StaticResource SectionTitle}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,-4,0,0"
+                                   Text="{l:T 'En cas de mauvais fonctionnement : efface toutes les données, les paramètres et la clé API, puis redémarre l’application comme au premier lancement. Une sauvegarde vous est proposée avant.'}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

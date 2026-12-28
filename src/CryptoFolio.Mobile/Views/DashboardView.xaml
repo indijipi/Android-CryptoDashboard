@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:s="clr-namespace:CryptoFolio.App.Services"
+             xmlns:c="clr-namespace:CryptoFolio.Mobile.Controls"
+             xmlns:v="clr-namespace:CryptoFolio.Mobile.Views"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             x:Class="CryptoFolio.Mobile.Views.DashboardView"
+             x:DataType="vm:DashboardVm">
+    <Grid RowDefinitions="Auto,*">
+        <v:PageHeader Title="{ms:T 'Tableau de bord'}" />
+        <RefreshView Grid.Row="1" Command="{Binding State.RefreshCommand}" IsRefreshing="{Binding State.IsRefreshing}">
+            <ScrollView c:FitWidth.Enabled="True">
+                <VerticalStackLayout Padding="12,4,12,24" Spacing="10">
+
+                    <!-- Valeur totale -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout>
+                            <Label Text="{ms:T 'Valeur du portefeuille'}" Style="{StaticResource Caption}" />
+                            <Label Text="{Binding TotalValue}" FontSize="32" FontFamily="OpenSansSemibold" />
+                            <Label Text="{Binding Change24}" TextColor="{Binding Change24Color}" FontSize="13" />
+                            <Label Text="{Binding UpdatedText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
+                            <Label Text="{Binding OfflineText}" TextColor="{DynamicResource Warning}" FontSize="12"
+                                   IsVisible="{Binding OfflineText, Converter={StaticResource HasText}}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- Indicateurs : 2 colonnes plié, 3-4 déplié -->
+                    <c:ResponsiveColumns MinColumnWidth="150" MaxColumns="4" Spacing="10" BindableLayout.ItemsSource="{Binding Kpis}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:KpiItem">
+                                <Border Style="{StaticResource Card}" Padding="12">
+                                    <VerticalStackLayout Spacing="2">
+                                        <Label Text="{Binding Title}" Style="{StaticResource Caption}" />
+                                        <Label Text="{Binding Value}" FontSize="18" FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                                        <Label Text="{Binding Sub}" TextColor="{Binding SubColor}" FontSize="11" LineBreakMode="TailTruncation" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </c:ResponsiveColumns>
+
+                    <!-- Graphiques : empilés plié, côte à côte déplié -->
+                    <c:ResponsiveColumns MinColumnWidth="320" MaxColumns="2" Spacing="10">
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{ms:T 'Répartition'}" Style="{StaticResource Section}" />
+                                <c:DonutChart HeightRequest="230" Slices="{Binding Slices}" CenterValue="{Binding TotalValue}" />
+                                <FlexLayout Wrap="Wrap" JustifyContent="Center" BindableLayout.ItemsSource="{Binding Legend}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:LegendItem">
+                                            <HorizontalStackLayout Spacing="5" Margin="6,3">
+                                                <Ellipse WidthRequest="9" HeightRequest="9" Fill="{Binding Color}" VerticalOptions="Center" />
+                                                <Label Text="{Binding Label}" FontFamily="OpenSansSemibold" FontSize="12" />
+                                                <Label Text="{Binding Share}" FontSize="12" TextColor="{DynamicResource TextDim}" />
+                                            </HorizontalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{ms:T 'Évolution'}" Style="{StaticResource Section}" />
+                                <FlexLayout x:Name="RangeBar" Wrap="Wrap" />
+                                <c:LineChart HeightRequest="230" Points="{Binding History}" SecondaryPoints="{Binding HistoryCost}" Unit="{Binding State.Currency.Symbol}" />
+                                <HorizontalStackLayout Spacing="6">
+                                    <BoxView WidthRequest="14" HeightRequest="2" Color="{DynamicResource Accent}" VerticalOptions="Center" />
+                                    <Label Text="{ms:T 'Valeur'}" Style="{StaticResource Caption}" />
+                                    <BoxView WidthRequest="14" HeightRequest="2" Color="{DynamicResource Warning}" VerticalOptions="Center" Margin="10,0,0,0" />
+                                    <Label Text="{ms:T 'Coût de revient'}" Style="{StaticResource Caption}" />
+                                </HorizontalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{ms:T 'Principales positions'}" Style="{StaticResource Section}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Top}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TopItem">
+                                            <Grid ColumnDefinitions="*,Auto" Padding="0,7">
+                                                <VerticalStackLayout>
+                                                    <Label Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
+                                                    <Label Text="{Binding Name}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
+                                                </VerticalStackLayout>
+                                                <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                                    <Label Text="{Binding Value}" HorizontalTextAlignment="End" />
+                                                    <Label HorizontalTextAlignment="End" FontSize="12">
+                                                        <Label.FormattedText>
+                                                            <FormattedString>
+                                                                <Span Text="{Binding Pnl}" TextColor="{Binding PnlColor}" />
+                                                                <Span Text="  " />
+                                                                <Span Text="{ms:T '24 h'}" TextColor="{DynamicResource TextFaint}" />
+                                                                <Span Text=" " />
+                                                                <Span Text="{Binding Change}" TextColor="{Binding ChangeColor}" />
+                                                            </FormattedString>
+                                                        </Label.FormattedText>
+                                                    </Label>
+                                                </VerticalStackLayout>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="{ms:T 'Par wallet / exchange'}" Style="{StaticResource Section}" />
+                                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Wallets}" Spacing="10">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:WalletBarItem">
+                                            <VerticalStackLayout Spacing="4">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
+                                                    <Label Grid.Column="1" Text="{Binding Value}" />
+                                                </Grid>
+                                                <ProgressBar Progress="{Binding Ratio}" ProgressColor="{DynamicResource Accent}" />
+                                            </VerticalStackLayout>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+                    </c:ResponsiveColumns>
+
+                    <!-- Performance dans le temps -->
+                    <Border Style="{StaticResource Card}">
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{ms:T 'Performance dans le temps'}" Style="{StaticResource Section}" />
+                            <Label Text="{Binding PerformanceExplanation}" Style="{StaticResource Caption}" Margin="0,0,0,4" />
+                            <Grid ColumnDefinitions="1.3*,*,*,*" ColumnSpacing="6">
+                                <Label Text="{ms:T 'Période'}" Style="{StaticResource Caption}" />
+                                <Label Grid.Column="1" Text="{ms:T 'Portef.'}" Style="{StaticResource Caption}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="2" Text="Bitcoin" Style="{StaticResource Caption}" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="3" Text="{ms:T 'Écart'}" Style="{StaticResource Caption}" HorizontalTextAlignment="End" />
+                            </Grid>
+                            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Performance}" Spacing="2">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="s:PerfRow">
+                                        <VerticalStackLayout Padding="0,4">
+                                            <Grid ColumnDefinitions="1.3*,*,*,*" ColumnSpacing="6">
+                                                <Label Text="{Binding Period}" FontFamily="OpenSansSemibold" FontSize="13" />
+                                                <Label Grid.Column="1" Text="{Binding Return}" FontSize="13" FontFamily="OpenSansSemibold" HorizontalTextAlignment="End"
+                                                       TextColor="{Binding ReturnValue, Converter={StaticResource Tone}}" />
+                                                <Label Grid.Column="2" Text="{Binding Btc}" FontSize="13" HorizontalTextAlignment="End"
+                                                       TextColor="{Binding BtcValue, Converter={StaticResource Tone}}" />
+                                                <Label Grid.Column="3" Text="{Binding VsBtc}" FontSize="13" HorizontalTextAlignment="End"
+                                                       TextColor="{Binding VsBtcValue, Converter={StaticResource Tone}}" />
+                                            </Grid>
+                                            <Label FontSize="11" TextColor="{DynamicResource TextDim}">
+                                                <Label.FormattedText>
+                                                    <FormattedString>
+                                                        <Span Text="{ms:T 'Gain'}" />
+                                                        <Span Text=" " />
+                                                        <Span Text="{Binding Gain}" TextColor="{Binding GainValue, Converter={StaticResource Tone}}" />
+                                                        <Span Text=" · " />
+                                                        <Span Text="{Binding Hint}" />
+                                                    </FormattedString>
+                                                </Label.FormattedText>
+                                            </Label>
+                                        </VerticalStackLayout>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </VerticalStackLayout>
+                        </VerticalStackLayout>
+                    </Border>
+                </VerticalStackLayout>
+            </ScrollView>
+        </RefreshView>
+    </Grid>
+</ContentView>

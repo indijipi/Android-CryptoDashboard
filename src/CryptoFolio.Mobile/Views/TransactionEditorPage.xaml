@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:s="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:m="clr-namespace:CryptoFolio.Core.Models;assembly=CryptoFolio.Core"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             x:Class="CryptoFolio.Mobile.Views.TransactionEditorPage"
+             x:DataType="vm:EditorVm"
+             SafeAreaEdges="All">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*" Padding="4,8,12,0">
+            <Button Text="{x:Static s:Icons.Close}" Style="{StaticResource IconButton}" Command="{Binding CloseCommand}" SemanticProperties.Description="{ms:T 'Fermer'}" />
+            <Label Grid.Column="1" Text="{Binding Title}" Style="{StaticResource Title}" FontSize="20" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <!-- Largeur limitée sur l'écran déplié pour garder un formulaire lisible -->
+            <VerticalStackLayout Padding="16,8,16,16" Spacing="10" MaximumWidthRequest="640">
+
+                <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                    <HorizontalStackLayout Spacing="6" BindableLayout.ItemsSource="{Binding Chips}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="vm:KindChip">
+                                <Border StrokeShape="RoundRectangle 18" Padding="14,8" Stroke="{DynamicResource Stroke}">
+                                    <Border.Triggers>
+                                        <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                            <Setter Property="BackgroundColor" Value="{DynamicResource Accent}" />
+                                        </DataTrigger>
+                                    </Border.Triggers>
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:EditorVm}}, Path=SelectKindCommand}" CommandParameter="{Binding .}" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="{Binding Label}" FontFamily="OpenSansSemibold">
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label" Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="TextColor" Value="{DynamicResource AccentText}" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </HorizontalStackLayout>
+                </ScrollView>
+                <Label Text="{Binding Kind.Help}" Style="{StaticResource Caption}" />
+
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <VerticalStackLayout>
+                        <Label Text="{ms:T 'Date'}" Style="{StaticResource Caption}" />
+                        <DatePicker Date="{Binding Date}" Format="{ms:T 'dd/MM/yyyy'}" />
+                    </VerticalStackLayout>
+                    <VerticalStackLayout Grid.Column="1">
+                        <Label Text="{Binding WalletLabel}" Style="{StaticResource Caption}" />
+                        <Picker ItemsSource="{Binding Wallets}" SelectedItem="{Binding Wallet}" ItemDisplayBinding="{Binding Name, x:DataType=m:Wallet}" Title="{ms:T 'Wallet'}" />
+                    </VerticalStackLayout>
+                </Grid>
+                <VerticalStackLayout IsVisible="{Binding ShowToWallet}">
+                    <Label Text="{ms:T 'Vers'}" Style="{StaticResource Caption}" />
+                    <Picker ItemsSource="{Binding Wallets}" SelectedItem="{Binding ToWallet}" ItemDisplayBinding="{Binding Name, x:DataType=m:Wallet}" Title="{ms:T 'Wallet de destination'}" />
+                </VerticalStackLayout>
+
+                <!-- Crypto cédée -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowOut}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding OutLabel}" Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding AssetOut}" ItemDisplayBinding="{Binding Symbol, x:DataType=m:Asset}" Title="{ms:T 'Crypto'}" />
+                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="out" />
+                        </Grid>
+                        <Label Text="{ms:T 'Quantité'}" Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <Entry Text="{Binding QtyOut}" Keyboard="Numeric" Placeholder="0" />
+                            <Button Grid.Column="1" Text="{ms:T 'Tout'}" Command="{Binding UseAllCommand}" />
+                        </Grid>
+                        <Label Text="{Binding AvailableHint}" Style="{StaticResource Caption}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Crypto reçue -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ShowIn}">
+                    <VerticalStackLayout Spacing="6">
+                        <Label Text="{Binding InLabel}" Style="{StaticResource Caption}" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                            <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding AssetIn}" ItemDisplayBinding="{Binding Symbol, x:DataType=m:Asset}" Title="{ms:T 'Crypto'}" />
+                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="in" />
+                        </Grid>
+                        <Label Text="{ms:T 'Quantité'}" Style="{StaticResource Caption}" />
+                        <Entry Text="{Binding QtyIn}" Keyboard="Numeric" Placeholder="0" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <VerticalStackLayout IsVisible="{Binding ShowToWallet}">
+                    <Label Text="{ms:T 'Quantité reçue à l’arrivée (vide si identique)'}" Style="{StaticResource Caption}" />
+                    <Entry Text="{Binding QtyIn}" Keyboard="Numeric" />
+                </VerticalStackLayout>
+
+                <!-- Montants -->
+                <VerticalStackLayout IsVisible="{Binding ShowValue}" Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                        <Label Text="{Binding ValueLabel}" Style="{StaticResource Caption}" VerticalOptions="Center" />
+                        <Label Grid.Column="1" Text="$" VerticalOptions="Center" />
+                        <Switch Grid.Column="2" IsToggled="{Binding AmountInEur}" IsEnabled="{Binding CanUseEur}" />
+                        <Label Grid.Column="3" Text="€" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Entry Text="{Binding Value}" Keyboard="Numeric" Placeholder="0,00" />
+                        <Button Grid.Column="1" Text="{ms:T 'Cours actuel'}" FontSize="13" Command="{Binding UseMarketPriceCommand}" />
+                    </Grid>
+                    <VerticalStackLayout IsVisible="{Binding ShowFee}">
+                        <Label Text="{ms:T 'Frais'}" Style="{StaticResource Caption}" />
+                        <Entry Text="{Binding Fee}" Keyboard="Numeric" Placeholder="0,00" />
+                    </VerticalStackLayout>
+                    <Label Text="{Binding UnitHint}" Style="{StaticResource Caption}" IsVisible="{Binding UnitHint, Converter={StaticResource HasText}}" />
+                    <Label Text="{Binding EurHint}" FontSize="12" TextColor="{DynamicResource Accent}" IsVisible="{Binding EurHint, Converter={StaticResource HasText}}" />
+                </VerticalStackLayout>
+
+                <Label Text="{ms:T 'Note (facultatif)'}" Style="{StaticResource Caption}" />
+                <Entry Text="{Binding Note}" Placeholder="{ms:T 'ex. DCA mensuel'}" />
+
+                <Label Text="{Binding Error}" TextColor="{DynamicResource Negative}" IsVisible="{Binding Error, Converter={StaticResource HasText}}" />
+
+                <Button Text="{ms:T 'Supprimer cette opération'}" Style="{StaticResource Danger}" Command="{Binding DeleteCommand}" IsVisible="{Binding CanDelete}"
+                        IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" Margin="0,12,0,0" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,*" ColumnSpacing="10" Padding="16,8,16,16" MaximumWidthRequest="640">
+            <Button Text="{ms:T 'Annuler'}" Command="{Binding CloseCommand}" />
+            <Button Grid.Column="1" Text="{ms:T 'Enregistrer'}" Style="{StaticResource Primary}" Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsBusy, Converter={StaticResource Not}}" />
+        </Grid>
+    </Grid>
+</ContentPage>

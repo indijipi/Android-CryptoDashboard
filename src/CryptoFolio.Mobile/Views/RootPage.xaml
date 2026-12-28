@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:v="clr-namespace:CryptoFolio.Mobile.Views"
+             xmlns:s="clr-namespace:CryptoFolio.Mobile.Services"
+             x:Class="CryptoFolio.Mobile.Views.RootPage"
+             x:DataType="s:AppState"
+             SafeAreaEdges="All">
+    <!-- Largeur de la 1re colonne (rail) fixée en code : en « Auto », MAUI ne la recalcule pas quand le rail apparaît. -->
+    <Grid x:Name="RootGrid" RowDefinitions="Auto,*,Auto" ColumnDefinitions="0,*">
+
+        <!-- Bandeau d'information (erreur de mise à jour, bienvenue…) -->
+        <Border Grid.Row="0" Grid.Column="1" IsVisible="{Binding HasBanner}" Margin="12,8,12,0" Padding="12,8"
+                BackgroundColor="{DynamicResource SurfaceHigh}" StrokeShape="RoundRectangle 10" Stroke="Transparent">
+            <Grid ColumnDefinitions="*,Auto">
+                <Label Text="{Binding Banner}" FontSize="13" LineBreakMode="WordWrap" VerticalOptions="Center" />
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Text="{x:Static s:Icons.Close}" Command="{Binding CloseBannerCommand}" />
+            </Grid>
+        </Border>
+
+        <!-- Rail de navigation (écran déplié) -->
+        <Border x:Name="Rail" Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" WidthRequest="92" BackgroundColor="{DynamicResource Nav}" Stroke="Transparent"
+                Padding="0,16">
+            <VerticalStackLayout x:Name="RailItems" Spacing="6" />
+        </Border>
+
+        <!-- Contenu de l'onglet courant -->
+        <ContentView x:Name="Host" Grid.Row="1" Grid.Column="1" />
+
+        <!-- Barre d'onglets (écran externe plié) -->
+        <Border x:Name="BottomBar" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" BackgroundColor="{DynamicResource Nav}" Stroke="Transparent"
+                Padding="0,6,0,8">
+            <Grid x:Name="BottomItems" ColumnDefinitions="*,*,*,*,*,*,*" />
+        </Border>
+    </Grid>
+</ContentPage>

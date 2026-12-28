@@ -1,0 +1,127 @@
+<ui:FluentWindow x:Class="CryptoFolio.App.Views.CoinSheetWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:CryptoFolio.App.Services"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:c="clr-namespace:CryptoFolio.App.Controls"
+                 xmlns:s="clr-namespace:CryptoFolio.App.Services"
+                 Title="{Binding Name}" Width="820" Height="860" MinWidth="600" MinHeight="500"
+                 WindowStartupLocation="CenterOwner" ExtendsContentIntoTitleBar="True" WindowBackdropType="None"
+                 Background="{DynamicResource CfBgBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="{Binding Name}" Background="{DynamicResource CfNavBrush}" ShowMaximize="False" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24,12,24,24">
+            <StackPanel>
+                <!-- En-tête -->
+                <DockPanel Margin="0,0,0,14">
+                    <StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding Price}" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                        <TextBlock Text="{Binding Change24h}" FontSize="14" HorizontalAlignment="Right"
+                                   Foreground="{Binding Change24hValue, Converter={StaticResource ToneBrush}}" />
+                    </StackPanel>
+                    <Image Source="{Binding ImageUrl, TargetNullValue={x:Null}}" Width="52" Height="52" Margin="0,0,16,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" FontSize="26" FontWeight="SemiBold" />
+                        <TextBlock Style="{StaticResource PageSubtitle}">
+                            <Run Text="{Binding Symbol, Mode=OneWay}" FontWeight="SemiBold" /> <Run Text="{Binding RankText, Mode=OneWay}" />
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- Votre position -->
+                <Border Background="{DynamicResource CfAccentSoftBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,12"
+                        Visibility="{Binding Holding, Converter={StaticResource TextToVis}}">
+                    <TextBlock Text="{Binding Holding}" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                </Border>
+
+                <!-- Variations -->
+                <ItemsControl ItemsSource="{Binding Changes}" Margin="0,0,0,12">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type s:SheetLine}">
+                            <Border Style="{StaticResource Panel}" Padding="12,8" Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Caption}" />
+                                    <TextBlock Text="{Binding Value}" FontWeight="SemiBold" FontSize="15"
+                                               Foreground="{Binding Tone, Converter={StaticResource ToneBrush}}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Historique -->
+                <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ui:Button Content="{l:T '30 j'}" Command="{Binding RangeCommand}" CommandParameter="30" Padding="10,3" Margin="4,0,0,0" />
+                                <ui:Button Content="{l:T '3 mois'}" Command="{Binding RangeCommand}" CommandParameter="90" Padding="10,3" Margin="4,0,0,0" />
+                                <ui:Button Content="{l:T '1 an'}" Command="{Binding RangeCommand}" CommandParameter="365" Padding="10,3" Margin="4,0,0,0" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding ChartTitle}" Style="{StaticResource SectionTitle}" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <Grid Height="230">
+                            <c:LineChart x:Name="Chart" Unit="{Binding Sym}" EmptyText="{l:T 'Historique des prix indisponible (service momentanément saturé : réessayez dans une minute).'}" />
+                            <ui:ProgressRing IsIndeterminate="True" Width="32" Height="32"
+                                             Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Chiffres clés -->
+                <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Chiffres clés'}" Style="{StaticResource SectionTitle}" />
+                        <ItemsControl ItemsSource="{Binding Stats}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type s:SheetLine}">
+                                    <DockPanel Margin="0,4,24,4">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontWeight="SemiBold"
+                                                   Foreground="{Binding Tone, Converter={StaticResource ToneBrush}}" />
+                                        <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Description et liens -->
+                <Border Style="{StaticResource Panel}" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="{l:T 'Présentation'}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{Binding Categories}" Style="{StaticResource Caption}" Margin="0,-4,0,8"
+                                   Visibility="{Binding Categories, Converter={StaticResource TextToVis}}" />
+                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" LineHeight="20" />
+                        <ItemsControl ItemsSource="{Binding Links}" Margin="0,12,0,0">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type s:SheetLink}">
+                                    <ui:Button Content="{Binding Label}" Command="{Binding Open}" ToolTip="{Binding Url}" Margin="0,0,8,8"
+                                               Icon="{ui:SymbolIcon Open24}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding Error}" Foreground="{DynamicResource CfWarningBrush}" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Visibility="{Binding Error, Converter={StaticResource TextToVis}}" />
+                <TextBlock Text="{Binding SourceText}" Style="{StaticResource Caption}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

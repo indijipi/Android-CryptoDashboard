@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:c="clr-namespace:CryptoFolio.Mobile.Controls"
+             xmlns:v="clr-namespace:CryptoFolio.Mobile.Views"
+             xmlns:s="clr-namespace:CryptoFolio.App.Services"
+             x:Class="CryptoFolio.Mobile.Views.MarketView"
+             x:DataType="s:MarketBoard">
+    <ContentView.Resources>
+        <DataTemplate x:Key="MoverRow" x:DataType="s:MarketRow">
+            <Grid ColumnDefinitions="24,*,Auto,72" ColumnSpacing="8" Padding="0,3">
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type s:MarketBoard}}, Path=OpenCommand}" CommandParameter="{Binding .}" />
+                </Grid.GestureRecognizers>
+                <Image Source="{Binding ImageUrl}" WidthRequest="20" HeightRequest="20" VerticalOptions="Center" />
+                <Label Grid.Column="1" LineBreakMode="TailTruncation" VerticalOptions="Center">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
+                            <Span Text=" " />
+                            <Span Text="{Binding Name}" FontSize="12" TextColor="{DynamicResource TextDim}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Column="2" Text="{Binding Price}" FontSize="13" VerticalOptions="Center" />
+                <Label Grid.Column="3" Text="{Binding Change24h}" FontFamily="OpenSansSemibold" FontSize="13" HorizontalTextAlignment="End"
+                       VerticalOptions="Center" TextColor="{Binding Change24hValue, Converter={StaticResource Tone}}" />
+            </Grid>
+        </DataTemplate>
+    </ContentView.Resources>
+    <Grid RowDefinitions="Auto,*">
+        <v:PageHeader Title="{ms:T 'Marché'}" />
+        <RefreshView Grid.Row="1" Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsLoading}">
+            <CollectionView x:Name="List" ItemsSource="{Binding Rows}" SelectionMode="None" Margin="12,0">
+                <CollectionView.ItemsLayout>
+                    <GridItemsLayout Orientation="Vertical" Span="1" VerticalItemSpacing="6" HorizontalItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.Header>
+                    <VerticalStackLayout Spacing="10" Padding="0,0,0,10">
+                        <Label Style="{StaticResource Caption}">
+                            <Label.FormattedText>
+                                <FormattedString>
+                                    <Span Text="{ms:T 'Les 100 premières cryptos. Touchez une crypto pour ouvrir sa fiche.'}" />
+                                    <Span Text=" " />
+                                    <Span Text="{Binding Updated}" />
+                                </FormattedString>
+                            </Label.FormattedText>
+                        </Label>
+                        <Label Text="{Binding Error}" TextColor="{DynamicResource Negative}" IsVisible="{Binding Error, Converter={StaticResource HasText}}" />
+
+                        <!-- Indicateurs -->
+                        <c:ResponsiveColumns MinColumnWidth="150" MaxColumns="5" Spacing="8" BindableLayout.ItemsSource="{Binding Kpis}">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="s:MarketKpi">
+                                    <Border Style="{StaticResource Card}" Padding="12,10">
+                                        <VerticalStackLayout Spacing="1">
+                                            <Label Text="{Binding Title}" Style="{StaticResource Caption}" />
+                                            <Label Text="{Binding Value}" FontSize="17" FontFamily="OpenSansSemibold" LineBreakMode="TailTruncation" />
+                                            <Label Text="{Binding Sub}" FontSize="11" LineBreakMode="TailTruncation"
+                                                   TextColor="{Binding Tone, Converter={StaticResource Tone}}" />
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </c:ResponsiveColumns>
+
+                        <!-- Plus fortes hausses / baisses -->
+                        <c:ResponsiveColumns MinColumnWidth="300" MaxColumns="2" Spacing="8">
+                            <Border Style="{StaticResource Card}" Padding="12,10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{ms:T 'Plus fortes hausses (24 h)'}" Style="{StaticResource Section}" Margin="0,0,0,2" />
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Gainers}" BindableLayout.ItemTemplate="{StaticResource MoverRow}" />
+                                </VerticalStackLayout>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Padding="12,10">
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{ms:T 'Plus fortes baisses (24 h)'}" Style="{StaticResource Section}" Margin="0,0,0,2" />
+                                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Losers}" BindableLayout.ItemTemplate="{StaticResource MoverRow}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </c:ResponsiveColumns>
+
+                        <!-- Filtres -->
+                        <SearchBar Text="{Binding Search}" Placeholder="{ms:T 'Rechercher (BTC, Solana…)'}" />
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                            <Button x:Name="FilterButton" Text="{Binding FilterLabel}" FontSize="13" Clicked="OnFilterClicked" />
+                            <Button x:Name="SortButton" Grid.Column="1" Text="{Binding SortLabel}" FontSize="13" Clicked="OnSortClicked" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </CollectionView.Header>
+
+                <CollectionView.Footer>
+                    <Label Text="{Binding Footer}" Style="{StaticResource Caption}" Margin="2,8,0,30" />
+                </CollectionView.Footer>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="s:MarketRow">
+                        <Border Style="{StaticResource Card}" Padding="10,8">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type s:MarketBoard}}, Path=OpenCommand}" CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="30,*,74,Auto" ColumnSpacing="10" RowDefinitions="Auto,Auto">
+                                <Image Grid.RowSpan="2" Source="{Binding ImageUrl}" WidthRequest="28" HeightRequest="28" VerticalOptions="Center" />
+                                <Label Grid.Column="1" LineBreakMode="TailTruncation">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
+                                            <Span Text="  " />
+                                            <Span Text="{Binding HeldText}" FontSize="11" TextColor="{DynamicResource Accent}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <Label Grid.Column="1" Grid.Row="1" FontSize="12" TextColor="{DynamicResource TextDim}" LineBreakMode="TailTruncation">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="#" />
+                                            <Span Text="{Binding Rank}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding Name}" />
+                                            <Span Text=" · " />
+                                            <Span Text="{Binding MarketCap}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                                <c:Sparkline Grid.Column="2" Grid.RowSpan="2" Values="{Binding Spark}" HeightRequest="30" VerticalOptions="Center" />
+                                <Label Grid.Column="3" Text="{Binding Price}" FontFamily="OpenSansSemibold" HorizontalTextAlignment="End" />
+                                <Label Grid.Column="3" Grid.Row="1" HorizontalTextAlignment="End" FontSize="12">
+                                    <Label.FormattedText>
+                                        <FormattedString>
+                                            <Span Text="{Binding Change24h}" TextColor="{Binding Change24hValue, Converter={StaticResource Tone}}" />
+                                            <Span Text="  " />
+                                            <Span Text="{ms:T '7 j'}" TextColor="{DynamicResource TextFaint}" />
+                                            <Span Text=" " />
+                                            <Span Text="{Binding Change7d}" TextColor="{Binding Change7dValue, Converter={StaticResource Tone}}" />
+                                        </FormattedString>
+                                    </Label.FormattedText>
+                                </Label>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
+
+
+</ContentView>
