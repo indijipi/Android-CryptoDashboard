@@ -17,8 +17,8 @@
 
 		<ApplicationTitle>CryptoDashboard</ApplicationTitle>
 		<ApplicationId>com.cryptodashboard.app</ApplicationId>
-		<ApplicationDisplayVersion>1.8.0</ApplicationDisplayVersion>
-		<ApplicationVersion>23</ApplicationVersion>
+		<ApplicationDisplayVersion>1.8.1</ApplicationDisplayVersion>
+		<ApplicationVersion>24</ApplicationVersion>
 
 		<!-- Android 8.0 minimum ; le Z Fold 6 est sous Android 14+ -->
 		<SupportedOSPlatformVersion Condition="'$(CfWindows)' != 'true'">26.0</SupportedOSPlatformVersion>

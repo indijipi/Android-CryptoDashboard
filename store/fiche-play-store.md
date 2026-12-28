@@ -5,7 +5,7 @@ Textes à copier dans la Play Console (Présence sur le Store › Fiche principa
 - **Identifiant de l'application :** `com.cryptodashboard.app` (définitif)
 - **Catégorie :** Finance
 - **Adresse e-mail de contact :** cryptodbapp@proton.me
-- **Politique de confidentialité :** URL publique de `privacy-policy.html` (voir GUIDE-PUBLICATION.md)
+- **Politique de confidentialité :** URL publique de `privacy-policy.html`
 - **Prix :** gratuite · **Publicités :** non · **Achats intégrés :** non (pour l'instant)
 
 ## Français (fr-FR)

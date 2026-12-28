@@ -448,6 +448,7 @@ internal static partial class MobileStrings
         ["Alertes"] = "Alerts",
         ["Alertes activées"] = "Alerts on",
         ["Nouvelle alerte"] = "New alert",
+        ["Ajouter l’alerte"] = "Add alert",
         ["Mes alertes"] = "My alerts",
         ["Répéter"] = "Repeat",
         ["Opérations"] = "Transactions",        ["Adresse copiée : {0}"] = "Address copied: {0}",        ["Indiquez un nombre entier d’au moins 1."] = "Enter a whole number of at least 1.",

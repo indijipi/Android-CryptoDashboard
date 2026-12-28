@@ -78,6 +78,8 @@ public static class HelpContent
             "• Transfert : déplacement d'un wallet ou d'une plateforme à une autre (ne change pas la valeur).\n" +
             "• Récompense : crypto reçue gratuitement (airdrop, cashback…).\n" +
             "• Staking : intérêts reçus ; ils font baisser votre prix moyen d'achat.\n\n" +
+            "Sur Android, le crayon à côté de la crypto ouvre la liste des cryptos proposées : ajoutez-en, masquez celles qui ne vous servent plus (elles restent comptées dans votre portefeuille) " +
+            "ou supprimez celles qui n'ont aucune opération.\n\n" +
             "Touchez ou double-cliquez une opération pour la modifier ou la supprimer. Le prix moyen d'achat de chaque crypto est calculé automatiquement (prix moyen pondéré, frais compris)."),
         new("Importer un fichier CSV",
             "Exportez l'historique depuis votre plateforme, puis Paramètres › Importer un fichier CSV :\n" +
@@ -90,6 +92,9 @@ public static class HelpContent
             "Importer deux fois le même fichier ne crée pas de doublons. Une opération sans montant dans le fichier est marquée « valeur estimée » : vous pouvez la corriger."),
         new("Tableau de bord et performance",
             "Le tableau de bord résume la valeur du portefeuille, le coût de revient, les plus-values latentes et réalisées, la répartition et l'historique.\n\n" +
+            "Sur Android, la case « Valeur du portefeuille » affiche aussi la valeur il y a 24 h et 7 jours, avec la variation. Elle est calculée avec les cryptos que vous détenez aujourd'hui, " +
+            "aux cours d'alors : un achat récent n'apparaît donc pas comme un gain.\n\n" +
+            "Touchez une crypto dans « Principales positions » pour ouvrir son détail, ou un wallet dans « Par wallet / exchange » pour voir les cryptos qui y sont stockées.\n\n" +
             "« Performance dans le temps » donne le rendement de chaque période (24 h, 7 jours, 30 jours, 3 mois, 1 an, depuis le début) sans compter vos achats comme un gain, " +
             "et le compare au bitcoin sur la même période : un écart positif signifie que vous faites mieux qu'un portefeuille « tout en BTC »."),
         new("Marché",
@@ -117,7 +122,7 @@ public static class HelpContent
         new("Problèmes fréquents",
             "• « Trop de demandes » : le service gratuit de cours limite le nombre d'appels par minute. Patientez une minute, l'application réessaie seule.\n" +
             "• Pas de notification : vérifiez que les alertes sont activées et que les notifications de CryptoDashboard sont autorisées (paramètres du système).\n" +
-            "• Une crypto n'a pas de cours : elle est peut-être absente de CoinGecko. Vous pouvez saisir son prix à la main dans l'onglet Portefeuille.\n" +
+            "• Une crypto n'a pas de cours : elle est peut-être absente de CoinGecko. Ajoutez-la en saisie manuelle, puis indiquez son prix dans son détail (onglet Wallet sur Android, Portefeuille sur PC).\n" +
             "• Un fichier CSV n'est pas reconnu : écrivez-nous (À propos) avec quelques lignes d'exemple, montants modifiés."),
     ];
 
@@ -142,6 +147,8 @@ public static class HelpContent
             "• Transfer: moving between wallets or exchanges (doesn't change the value).\n" +
             "• Reward: crypto received for free (airdrop, cashback…).\n" +
             "• Staking: interest received; it lowers your average buy price.\n\n" +
+            "On Android, the pencil next to the crypto opens the list of cryptos on offer: add some, hide the ones you no longer need (they still count in your portfolio) " +
+            "or delete those with no transactions.\n\n" +
             "Tap or double-click a transaction to edit or delete it. Each crypto's average buy price is computed automatically (weighted average, fees included)."),
         new("Importing a CSV file",
             "Export your history from your exchange, then Settings › Import a CSV file:\n" +
@@ -154,6 +161,9 @@ public static class HelpContent
             "Importing the same file twice creates no duplicates. A transaction without an amount in the file is marked \"estimated value\": you can correct it."),
         new("Dashboard and performance",
             "The dashboard sums up portfolio value, cost basis, unrealized and realized gains, allocation and history.\n\n" +
+            "On Android, the \"Portfolio value\" card also shows the value 24 hours and 7 days ago, with the change. It uses the cryptos you hold today " +
+            "at the prices of that time, so a recent purchase does not show up as a gain.\n\n" +
+            "Tap a crypto under \"Top holdings\" to open its details, or a wallet under \"By wallet / exchange\" to see the cryptos stored in it.\n\n" +
             "\"Performance over time\" shows each period's return (24h, 7 days, 30 days, 3 months, 1 year, since the start) without counting your purchases as gains, " +
             "and compares it with bitcoin over the same period: a positive gap means you beat an \"all in BTC\" portfolio."),
         new("Market",
@@ -181,7 +191,7 @@ public static class HelpContent
         new("Common issues",
             "• \"Too many requests\": the free price service limits calls per minute. Wait a minute; the app retries on its own.\n" +
             "• No notification: check that alerts are on and that CryptoDashboard notifications are allowed (system settings).\n" +
-            "• A crypto has no price: it may be missing from CoinGecko. You can enter its price manually in the Portfolio tab.\n" +
+            "• A crypto has no price: it may be missing from CoinGecko. Add it with manual entry, then set its price in its details (Wallet tab on Android, Portfolio on PC).\n" +
             "• A CSV file isn't recognized: write to us (About) with a few sample lines, amounts changed."),
     ];
 }

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Les chemins de l'ordinateur qui compile ne sont pas inscrits dans les fichiers produits. -->
+  <PropertyGroup>
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+</Project>
