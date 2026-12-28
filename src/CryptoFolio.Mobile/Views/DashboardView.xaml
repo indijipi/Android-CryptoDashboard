@@ -19,7 +19,18 @@
                         <VerticalStackLayout>
                             <Label Text="{ms:T 'Valeur du portefeuille'}" Style="{StaticResource Caption}" />
                             <Label Text="{Binding TotalValue}" FontSize="32" FontFamily="OpenSansSemibold" />
-                            <Label Text="{Binding Change24}" TextColor="{Binding Change24Color}" FontSize="13" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,6,0,0">
+                                <VerticalStackLayout>
+                                    <Label Text="{ms:T 'Il y a 24 h'}" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding Past24.Value}" FontSize="16" FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding Past24.Change}" TextColor="{Binding Past24.ChangeColor}" FontSize="12" />
+                                </VerticalStackLayout>
+                                <VerticalStackLayout Grid.Column="1">
+                                    <Label Text="{ms:T 'Il y a 7 jours'}" Style="{StaticResource Caption}" />
+                                    <Label Text="{Binding Past7.Value}" FontSize="16" FontFamily="OpenSansSemibold" />
+                                    <Label Text="{Binding Past7.Change}" TextColor="{Binding Past7.ChangeColor}" FontSize="12" />
+                                </VerticalStackLayout>
+                            </Grid>
                             <Label Text="{Binding UpdatedText}" Style="{StaticResource Caption}" Margin="0,6,0,0" />
                             <Label Text="{Binding OfflineText}" TextColor="{DynamicResource Warning}" FontSize="12"
                                    IsVisible="{Binding OfflineText, Converter={StaticResource HasText}}" />
@@ -81,7 +92,11 @@
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Top}">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:TopItem">
-                                            <Grid ColumnDefinitions="*,Auto" Padding="0,7">
+                                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="0,7">
+                                                <Grid.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnPositionTapped" />
+                                                </Grid.GestureRecognizers>
+                                                <Label Grid.Column="2" Text="{x:Static ms:Icons.Chevron}" Style="{StaticResource Icon}" FontSize="18" TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
                                                 <VerticalStackLayout>
                                                     <Label Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
                                                     <Label Text="{Binding Name}" Style="{StaticResource Caption}" LineBreakMode="TailTruncation" />
@@ -113,8 +128,12 @@
                                 <VerticalStackLayout BindableLayout.ItemsSource="{Binding Wallets}" Spacing="10">
                                     <BindableLayout.ItemTemplate>
                                         <DataTemplate x:DataType="vm:WalletBarItem">
-                                            <VerticalStackLayout Spacing="4">
-                                                <Grid ColumnDefinitions="*,Auto">
+                                            <VerticalStackLayout Spacing="4" Padding="0,4">
+                                                <VerticalStackLayout.GestureRecognizers>
+                                                    <TapGestureRecognizer Tapped="OnWalletTapped" />
+                                                </VerticalStackLayout.GestureRecognizers>
+                                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                                                    <Label Grid.Column="2" Text="{x:Static ms:Icons.Chevron}" Style="{StaticResource Icon}" FontSize="18" TextColor="{DynamicResource TextFaint}" VerticalOptions="Center" />
                                                     <Label Text="{Binding Name}" FontFamily="OpenSansSemibold" />
                                                     <Label Grid.Column="1" Text="{Binding Value}" />
                                                 </Grid>

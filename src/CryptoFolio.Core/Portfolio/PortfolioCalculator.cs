@@ -54,6 +54,18 @@ public sealed class PortfolioResult
     public decimal TotalRealizedUsd => Positions.Sum(p => p.RealizedPnlUsd);
     public decimal TotalStakingValueUsd => Positions.Sum(p => p.StakingValueUsd);
 
+    /// <summary>
+    /// Valeur des cryptos détenues aujourd'hui aux cours d'il y a 24 h ou 7 jours, d'après la variation de chaque crypto
+    /// (ex. <c>a => a.Change24h</c>). Les achats et ventes faits entre-temps ne faussent donc pas la variation.
+    /// Une crypto sans variation connue compte à son cours actuel. Null si aucune variation n'est connue.
+    /// </summary>
+    public decimal? ValueBefore(Func<Asset, double?> changePct)
+    {
+        var open = Open.ToList();
+        if (!open.Any(p => changePct(p.Asset) is > -100)) return null;
+        return open.Sum(p => changePct(p.Asset) is { } c and > -100 ? p.ValueUsd / (1 + (decimal)c / 100) : p.ValueUsd);
+    }
+
     public double ShareOf(Position p) => TotalValueUsd > 0 ? (double)(p.ValueUsd / TotalValueUsd) : 0;
 }
 

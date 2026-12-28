@@ -39,6 +39,7 @@ public static class MauiProgram
         s.AddSingleton<AppState>();
         s.AddSingleton<DashboardVm>();
         s.AddSingleton<PortfolioVm>();
+        s.AddSingleton<WalletDetailVm>();
         s.AddSingleton<MarketVm>();
         s.AddSingleton<TransactionsVm>();
         s.AddSingleton<SimulatorVm>();

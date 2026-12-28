@@ -63,8 +63,11 @@ public abstract class PageVm : ObservableObject
 
 public sealed record KpiItem(string Title, string Value, string Sub, Color SubColor);
 public sealed record LegendItem(string Label, Color Color, string Share);
-public sealed record TopItem(string Symbol, string Name, string Value, string Pnl, Color PnlColor, string Change, Color ChangeColor);
-public sealed record WalletBarItem(string Name, string Value, double Ratio);
+public sealed record TopItem(int AssetId, string Symbol, string Name, string Value, string Pnl, Color PnlColor, string Change, Color ChangeColor);
+public sealed record WalletBarItem(int WalletId, string Name, string Value, double Ratio);
+
+/// <summary>Valeur du portefeuille il y a 24 h ou 7 jours, et sa variation depuis.</summary>
+public sealed record PastValueItem(string Value, string Change, Color ChangeColor);
 
 public sealed partial class DashboardVm(AppState state) : PageVm(state)
 {
@@ -78,8 +81,8 @@ public sealed partial class DashboardVm(AppState state) : PageVm(state)
     [ObservableProperty] private string _totalValue = "";
     [ObservableProperty] private string _updatedText = "";
     [ObservableProperty] private string _offlineText = "";
-    [ObservableProperty] private string _change24 = "";
-    [ObservableProperty] private Color _change24Color = Ui.Neutral;
+    [ObservableProperty] private PastValueItem _past24 = new("—", "", Ui.Dim);
+    [ObservableProperty] private PastValueItem _past7 = new("—", "", Ui.Dim);
     [ObservableProperty] private int _rangeDays;
     [ObservableProperty] private IReadOnlyList<PerfRow> _performance = [];
     public string PerformanceExplanation => Loc.T(PerformanceBoard.Explanation);
@@ -87,6 +90,13 @@ public sealed partial class DashboardVm(AppState state) : PageVm(state)
     public IReadOnlyList<(string Label, int Days)> Ranges { get; } = [(Loc.T("7 j"), 7), (Loc.T("1 mois"), 30), (Loc.T("3 mois"), 90), (Loc.T("1 an"), 365), (Loc.T("Tout"), 0)];
 
     partial void OnRangeDaysChanged(int value) => Rebuild();
+
+    private PastValueItem Past(decimal value, decimal? before)
+    {
+        if (before is not > 0) return new("—", Loc.T("Après la prochaine mise à jour"), Ui.Dim);
+        var change = value - before.Value;
+        return new(Cur.Money(before.Value), $"{Fmt.Pct((double)(change / before.Value))} ({Cur.SignedMoney(change)})", Ui.Of(change));
+    }
 
     public override void Rebuild()
     {
@@ -101,18 +111,8 @@ public sealed partial class DashboardVm(AppState state) : PageVm(state)
         var value = r.TotalValueUsd;
         TotalValue = Cur.Money(value);
 
-        if (open.Any(p => p.Asset.Change24h is not null))
-        {
-            var ch = open.Sum(p => p.Asset.Change24h is { } c ? p.ValueUsd - p.ValueUsd / (1 + (decimal)c / 100) : 0);
-            var pct = value - ch != 0 ? (double)(ch / (value - ch)) : (double?)null;
-            Change24 = Loc.F("{0} ({1}) sur 24 h", Cur.SignedMoney(ch), Fmt.Pct(pct));
-            Change24Color = Ui.Of(ch);
-        }
-        else
-        {
-            Change24 = Loc.T("Variation 24 h après la prochaine mise à jour");
-            Change24Color = Ui.Dim;
-        }
+        Past24 = Past(value, r.ValueBefore(a => a.Change24h));
+        Past7 = Past(value, r.ValueBefore(a => a.Change7d));
 
         var k = new List<KpiItem>();
         var invested = Service.TotalInvestedEur;
@@ -148,7 +148,7 @@ public sealed partial class DashboardVm(AppState state) : PageVm(state)
         Slices = slices;
         Legend = slices.Select(s => new LegendItem(s.Label, s.Color, Fmt.Pct(value > 0 ? s.Value / (double)value : 0, false))).ToList();
 
-        Top = sorted.Take(6).Select(p => new TopItem(p.Asset.Symbol, p.Asset.Name, Cur.Money(p.ValueUsd),
+        Top = sorted.Take(6).Select(p => new TopItem(p.Asset.Id, p.Asset.Symbol, p.Asset.Name, Cur.Money(p.ValueUsd),
             Fmt.Pct(p.UnrealizedPct), Ui.Of(p.UnrealizedPct), Fmt.RawPct(p.Asset.Change24h), Ui.Of(p.Asset.Change24h))).ToList();
 
         var byWallet = new Dictionary<int, decimal>();
@@ -158,7 +158,7 @@ public sealed partial class DashboardVm(AppState state) : PageVm(state)
         var names = Service.Wallets.ToDictionary(w => w.Id, w => w.Name);
         var max = byWallet.Values.DefaultIfEmpty(0).Max();
         Wallets = byWallet.Where(kv => kv.Value > 0.005m).OrderByDescending(kv => kv.Value)
-            .Select(kv => new WalletBarItem(names.GetValueOrDefault(kv.Key, "?"), Cur.Money(kv.Value), max > 0 ? (double)(kv.Value / max) : 0)).ToList();
+            .Select(kv => new WalletBarItem(kv.Key, names.GetValueOrDefault(kv.Key, "?"), Cur.Money(kv.Value), max > 0 ? (double)(kv.Value / max) : 0)).ToList();
 
         var since = RangeDays > 0 ? DateTime.UtcNow.AddDays(-RangeDays) : DateTime.MinValue;
         var snaps = Service.Snapshots.Where(s => s.TimestampUtc >= since).ToList();

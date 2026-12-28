@@ -12,6 +12,13 @@ Au premier lancement, un écran de bienvenue propose trois choix : **Importer un
 - **Confidentialité** : toutes les données restent sur l'appareil. Aucun serveur, aucun compte ; seuls des cours publics sont téléchargés.
 - Les cours se mettent à jour automatiquement (15 minutes par défaut). Le bouton **Mettre à jour les cours** (ou `F5`) les rafraîchit tout de suite.
 
+## Nouveautés 1.8 (Android)
+
+- Accueil : valeur du portefeuille il y a 24 h et 7 jours, avec la variation. Calcul : cryptos détenues aujourd'hui, aux cours d'alors (les achats et ventes faits entre-temps ne faussent pas la variation).
+- Accueil : toucher une position ouvre son détail ; toucher un wallet / exchange ouvre la liste de ses cryptos.
+- Opérations : liste des cryptos modifiable (ajouter, masquer, supprimer celles sans opération).
+- L'onglet « Positions » s'appelle « Wallet ».
+
 ## Nouveautés 1.5
 
 - Cours sans clé (CoinGecko), clé CoinMarketCap facultative.

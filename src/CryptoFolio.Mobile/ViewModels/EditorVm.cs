@@ -32,7 +32,7 @@ public sealed partial class EditorVm : ObservableObject
         var s = state.Service;
         _id = isNew ? 0 : tx.Id;
         Title = isNew ? Loc.T("Nouvelle opération") : Loc.T("Modifier l'opération");
-        Assets = new ObservableCollection<Asset>(s.Assets);
+        Assets = new ObservableCollection<Asset>(Choices(tx.AssetInId, tx.AssetOutId));
         Wallets = s.Wallets;
         foreach (var c in Chips) c.IsSelected = c.Kind == tx.Kind;
         _kind = Chips.First(c => c.Kind == tx.Kind);
@@ -52,6 +52,10 @@ public sealed partial class EditorVm : ObservableObject
         _note = tx.Note ?? "";
         Hints();
     }
+
+    /// <summary>Cryptos proposées : toutes sauf celles masquées par l'utilisateur, mais toujours celles de l'opération en cours.</summary>
+    private IEnumerable<Asset> Choices(int? inId, int? outId) =>
+        _state.Service.Assets.Where(a => !_state.Service.HiddenAssetIds.Contains(a.Id) || a.Id == inId || a.Id == outId);
 
     public event Action? Closed;
 
@@ -207,6 +211,21 @@ public sealed partial class EditorVm : ObservableObject
             existing = asset;
         }
         if (target == "out") AssetOut = existing; else AssetIn = existing;
+    }
+
+    /// <summary>Ouvre la liste des cryptos (ajouter, masquer, supprimer), puis met à jour les choix sans perdre la sélection.</summary>
+    [RelayCommand]
+    private async Task EditAssetsAsync()
+    {
+        var vm = new AssetListVm(_state.Service);
+        await Ui.Nav.PushModalAsync(new AssetListPage(vm));
+        await vm.Completion.Task;
+        int? inId = AssetIn?.Id, outId = AssetOut?.Id;
+        var list = Choices(inId, outId).ToList();
+        Assets.Clear();
+        foreach (var a in list) Assets.Add(a);
+        AssetIn = list.FirstOrDefault(a => a.Id == inId);
+        AssetOut = list.FirstOrDefault(a => a.Id == outId);
     }
 
     [RelayCommand]

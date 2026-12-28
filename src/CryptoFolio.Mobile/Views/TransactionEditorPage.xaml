@@ -64,9 +64,10 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding ShowOut}">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{Binding OutLabel}" Style="{StaticResource Caption}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                             <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding AssetOut}" ItemDisplayBinding="{Binding Symbol, x:DataType=m:Asset}" Title="{ms:T 'Crypto'}" />
-                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="out" />
+                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="out" SemanticProperties.Description="{ms:T 'Ajouter un token'}" />
+                            <Button Grid.Column="2" Text="{x:Static s:Icons.Edit}" Style="{StaticResource IconButton}" Command="{Binding EditAssetsCommand}" SemanticProperties.Description="{ms:T 'Modifier la liste des cryptos'}" />
                         </Grid>
                         <Label Text="{ms:T 'Quantité'}" Style="{StaticResource Caption}" />
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
@@ -81,9 +82,10 @@
                 <Border Style="{StaticResource Card}" IsVisible="{Binding ShowIn}">
                     <VerticalStackLayout Spacing="6">
                         <Label Text="{Binding InLabel}" Style="{StaticResource Caption}" />
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
                             <Picker ItemsSource="{Binding Assets}" SelectedItem="{Binding AssetIn}" ItemDisplayBinding="{Binding Symbol, x:DataType=m:Asset}" Title="{ms:T 'Crypto'}" />
-                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="in" />
+                            <Button Grid.Column="1" Text="{x:Static s:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding NewAssetCommand}" CommandParameter="in" SemanticProperties.Description="{ms:T 'Ajouter un token'}" />
+                            <Button Grid.Column="2" Text="{x:Static s:Icons.Edit}" Style="{StaticResource IconButton}" Command="{Binding EditAssetsCommand}" SemanticProperties.Description="{ms:T 'Modifier la liste des cryptos'}" />
                         </Grid>
                         <Label Text="{ms:T 'Quantité'}" Style="{StaticResource Caption}" />
                         <Entry Text="{Binding QtyIn}" Keyboard="Numeric" Placeholder="0" />

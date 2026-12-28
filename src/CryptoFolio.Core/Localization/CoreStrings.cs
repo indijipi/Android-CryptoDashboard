@@ -5,6 +5,7 @@ internal static partial class CoreStrings
 {
     public static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
     {
+        ["Cette crypto est utilisée par des opérations : elle ne peut pas être supprimée, mais vous pouvez la masquer."] = "This crypto is used by transactions: it cannot be deleted, but you can hide it.",
         // Sauvegarde automatique
         [" (sans clé API : aucun mot de passe de sauvegarde défini)"] = " (without API key: no backup password set)",
         ["Sauvegarde réussie : {0} opérations{1}."] = "Backup successful: {0} transactions{1}.",

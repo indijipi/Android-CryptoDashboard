@@ -70,8 +70,9 @@ internal static partial class MobileStrings
         ["Mise à jour : "] = "Updated: ",
         ["Cours pas encore mis à jour"] = "Prices not updated yet",
         ["⚠ Hors connexion : valeurs de la dernière mise à jour réussie."] = "⚠ Offline: values from the last successful update.",
-        ["{0} ({1}) sur 24 h"] = "{0} ({1}) over 24h",
-        ["Variation 24 h après la prochaine mise à jour"] = "24h change after the next update",
+        ["Il y a 24 h"] = "24h ago",
+        ["Il y a 7 jours"] = "7 days ago",
+        ["Après la prochaine mise à jour"] = "After the next update",
         ["Total investi (€)"] = "Total invested (€)",
         ["Valeur {0} € · {1}"] = "Value €{0} · {1}",
         ["Depuis vos débuts"] = "Since you started",
@@ -212,6 +213,26 @@ internal static partial class MobileStrings
         ["le montant"] = "the amount",
         ["les frais"] = "the fees",
         ["La date ne peut pas être dans le futur."] = "The date cannot be in the future.",
+
+        // ---------- Détail d'un wallet ----------
+        ["{0} · {1} du portefeuille"] = "{0} · {1} of the portfolio",
+        ["Aucune crypto dans ce wallet."] = "No crypto in this wallet.",
+        ["Prix moyen {0}"] = "Average price {0}",
+        ["{0} du wallet"] = "{0} of the wallet",
+        ["Le prix moyen et la plus-value sont calculés tous wallets confondus. Touchez une crypto pour ouvrir son détail."] =
+            "The average price and gain are calculated across all wallets. Tap a crypto to open its details.",
+
+        // ---------- Liste des cryptos ----------
+        ["Modifier la liste des cryptos"] = "Edit the crypto list",
+        ["Liste des cryptos"] = "Crypto list",
+        ["Choisissez les cryptos proposées dans vos opérations. Une crypto masquée reste comptée dans votre portefeuille. Seule une crypto sans opération peut être supprimée."] =
+            "Choose the cryptos offered in your transactions. A hidden crypto still counts in your portfolio. Only a crypto with no transactions can be deleted.",
+        ["Aucune crypto. Ajoutez-en une avec le bouton +."] = "No cryptos. Add one with the + button.",
+        ["Aucune opération"] = "No transactions",
+        ["Afficher {0} dans la liste"] = "Show {0} in the list",
+        ["Supprimer {0}"] = "Delete {0}",
+        ["Cette crypto sera retirée de la liste."] = "This crypto will be removed from the list.",
+        ["Ses {0} alerte(s) et {1} palier(s) de vente seront aussi supprimés."] = "Its {0} alert(s) and {1} sell tier(s) will be deleted too.",
 
         // ---------- Ajout d'un token ----------
         ["Ajouter un token"] = "Add a token",

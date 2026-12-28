@@ -198,10 +198,9 @@ public partial class RootPage : ContentPage
     };
 
     /// <summary>Libellés du rail (écran déplié) ; en anglais, les titres traduits sont assez courts (sauf « Transactions » : « Activity »).</summary>
-    private static string Short(string title) => Loc.IsEnglish ? Loc.T(title == "Opérations" ? "Journal" : title) : title switch
+    private static string Short(string title) => title == "Portefeuille" ? "Wallet" : Loc.IsEnglish ? Loc.T(title == "Opérations" ? "Journal" : title) : title switch
     {
         "Tableau de bord" => "Accueil",
-        "Portefeuille" => "Positions",
         "Paramètres" => "Réglages",
         _ => title,
     };

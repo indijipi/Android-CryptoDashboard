@@ -32,6 +32,8 @@ public sealed class PortfolioService(Func<AppDbContext> dbFactory, CoinMarketCap
     public const string KeyLastRefresh = "last_refresh_utc";
     /// <summary>Fonction alertes activée (« 1 ») ou coupée (« 0 ») pour économiser la batterie.</summary>
     public const string KeyAlertsEnabled = "alerts_enabled";
+    /// <summary>Cryptos masquées dans la saisie des opérations (identifiants séparés par des virgules).</summary>
+    public const string KeyHiddenAssets = "hidden_assets";
     public const string KeyEurBase = "eur_invested_base";
 
     /// <summary>Début de la note des opérations créées par l'import Excel.</summary>
@@ -144,6 +146,7 @@ public sealed class PortfolioService(Func<AppDbContext> dbFactory, CoinMarketCap
         EurUsd = ParseDec(settings.GetValueOrDefault(KeyEurUsd));
         BtcUsd = ParseDec(settings.GetValueOrDefault(KeyBtcUsd));
         EurInvestedBase = ParseDec(settings.GetValueOrDefault(KeyEurBase)) ?? 0;
+        HiddenAssetIds = ParseIds(settings.GetValueOrDefault(KeyHiddenAssets));
         AlertsEnabled = settings.GetValueOrDefault(KeyAlertsEnabled) != "0";
         LastRefreshUtc = DateTime.TryParse(settings.GetValueOrDefault(KeyLastRefresh), CultureInfo.InvariantCulture,
             DateTimeStyles.RoundtripKind, out var lr) ? lr : null;
@@ -434,8 +437,46 @@ public sealed class PortfolioService(Func<AppDbContext> dbFactory, CoinMarketCap
             catch (Exception ex) when (ex is CoinMarketCapException or MarketDataException) { /* le cours arrivera à la prochaine mise à jour */ }
         }
         await LoadAsync();
+        // Ajoutée à nouveau depuis la recherche : elle redevient visible dans la liste.
+        if (HiddenAssetIds.Contains(existing.Id)) await SetAssetHiddenAsync(existing.Id, false);
         return existing;
     }
+
+    /// <summary>Cryptos masquées dans la saisie des opérations. Elles restent comptées dans le portefeuille.</summary>
+    public IReadOnlySet<int> HiddenAssetIds { get; private set; } = new HashSet<int>();
+
+    /// <summary>Nombre d'opérations qui utilisent cette crypto.</summary>
+    public int TransactionCountOf(int assetId) => Transactions.Count(t => t.AssetInId == assetId || t.AssetOutId == assetId);
+
+    /// <summary>Masque ou réaffiche une crypto dans la liste proposée à la saisie d'une opération.</summary>
+    public async Task SetAssetHiddenAsync(int id, bool hidden)
+    {
+        var ids = HiddenAssetIds.ToHashSet();
+        if (hidden ? !ids.Add(id) : !ids.Remove(id)) return;
+        await SetSettingAsync(KeyHiddenAssets, string.Join(',', ids.Order()));
+        await LoadAsync();
+    }
+
+    /// <summary>Supprime une crypto sans opération, avec ses alertes et ses paliers de vente.</summary>
+    public async Task DeleteAssetAsync(int id)
+    {
+        await using (var db = dbFactory())
+        {
+            if (await db.Transactions.AnyAsync(t => t.AssetInId == id || t.AssetOutId == id))
+                throw new InvalidOperationException(Loc.T("Cette crypto est utilisée par des opérations : elle ne peut pas être supprimée, mais vous pouvez la masquer."));
+            var asset = await db.Assets.FindAsync(id);
+            if (asset is null) return;
+            db.PriceAlerts.RemoveRange(db.PriceAlerts.Where(a => a.AssetId == id));
+            db.SellTargets.RemoveRange(db.SellTargets.Where(s => s.AssetId == id));
+            db.Assets.Remove(asset);
+            await SetAsync(db, KeyHiddenAssets, string.Join(',', HiddenAssetIds.Where(x => x != id).Order()));
+            await db.SaveChangesAsync();
+        }
+        await LoadAsync();
+    }
+
+    private static HashSet<int> ParseIds(string? s) =>
+        (s ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => int.TryParse(x, out var i) ? i : 0).Where(i => i > 0).ToHashSet();
 
     // ---------- Import CSV ----------
 

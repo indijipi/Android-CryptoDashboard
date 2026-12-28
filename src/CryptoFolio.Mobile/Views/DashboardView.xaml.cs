@@ -4,6 +4,16 @@ namespace CryptoFolio.Mobile.Views;
 
 public partial class DashboardView : ContentView
 {
+    private async void OnPositionTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is TopItem item) await DetailNavigation.ShowPositionAsync(item.AssetId);
+    }
+
+    private async void OnWalletTapped(object? sender, TappedEventArgs e)
+    {
+        if ((sender as BindableObject)?.BindingContext is WalletBarItem item) await DetailNavigation.ShowWalletAsync(item.WalletId);
+    }
+
     public DashboardView(DashboardVm vm)
     {
         InitializeComponent();

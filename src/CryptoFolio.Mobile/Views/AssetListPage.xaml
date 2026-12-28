@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:ms="clr-namespace:CryptoFolio.Mobile.Services"
+             xmlns:vm="clr-namespace:CryptoFolio.Mobile.ViewModels"
+             x:Class="CryptoFolio.Mobile.Views.AssetListPage"
+             x:DataType="vm:AssetListVm"
+             SafeAreaEdges="All">
+    <Grid RowDefinitions="Auto,Auto,*" MaximumWidthRequest="640">
+        <Grid ColumnDefinitions="Auto,*,Auto" Padding="4,8,8,0">
+            <Button Text="{x:Static ms:Icons.Back}" Style="{StaticResource IconButton}" Command="{Binding CloseCommand}" SemanticProperties.Description="{ms:T 'Retour'}" />
+            <Label Grid.Column="1" Text="{ms:T 'Liste des cryptos'}" Style="{StaticResource Title}" FontSize="20" VerticalOptions="Center" />
+            <Button Grid.Column="2" Text="{x:Static ms:Icons.Add}" Style="{StaticResource IconButton}" Command="{Binding AddCommand}" SemanticProperties.Description="{ms:T 'Ajouter un token'}" />
+        </Grid>
+        <Label Grid.Row="1" Style="{StaticResource Caption}" Margin="16,4,16,8"
+               Text="{ms:T 'Choisissez les cryptos proposées dans vos opérations. Une crypto masquée reste comptée dans votre portefeuille. Seule une crypto sans opération peut être supprimée.'}" />
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Items}" SelectionMode="None" Margin="16,0,16,12">
+            <CollectionView.EmptyView>
+                <Label Text="{ms:T 'Aucune crypto. Ajoutez-en une avec le bouton +.'}" Style="{StaticResource Caption}" Margin="0,30" HorizontalTextAlignment="Center" />
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:AssetListItem">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" Padding="0,6" MinimumHeightRequest="56">
+                        <VerticalStackLayout VerticalOptions="Center">
+                            <Label LineBreakMode="TailTruncation">
+                                <Label.FormattedText>
+                                    <FormattedString>
+                                        <Span Text="{Binding Symbol}" FontFamily="OpenSansSemibold" />
+                                        <Span Text="  " />
+                                        <Span Text="{Binding Name}" TextColor="{DynamicResource TextDim}" />
+                                    </FormattedString>
+                                </Label.FormattedText>
+                            </Label>
+                            <Label Text="{Binding Usage}" Style="{StaticResource Caption}" />
+                        </VerticalStackLayout>
+                        <Button Grid.Column="1" Text="{x:Static ms:Icons.Delete}" Style="{StaticResource IconButton}" IsVisible="{Binding CanDelete}"
+                                Command="{Binding Source={RelativeSource AncestorType={x:Type vm:AssetListVm}}, Path=DeleteCommand}" CommandParameter="{Binding .}"
+                                SemanticProperties.Description="{Binding DeleteHint}" />
+                        <Switch Grid.Column="2" IsToggled="{Binding IsShown}" VerticalOptions="Center" SemanticProperties.Description="{Binding ToggleHint}" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

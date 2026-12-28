@@ -104,6 +104,16 @@ public sealed partial class PortfolioVm(AppState state) : PageVm(state)
         if (Selected is null && State.IsTwoPane) Selected = Rows.FirstOrDefault();
     }
 
+    /// <summary>Sélectionne une crypto depuis un autre écran. Une recherche en cours qui la masquerait est effacée.</summary>
+    public bool SelectAsset(int assetId)
+    {
+        if (Service.Result.Positions.All(p => p.Asset.Id != assetId)) return false;
+        Rebuild();
+        if (Rows.All(x => x.Asset.Id != assetId)) Search = "";
+        Selected = Rows.FirstOrDefault(x => x.Asset.Id == assetId);
+        return Selected is not null;
+    }
+
     private void BuildDetail()
     {
         if (Selected?.Asset.Id != _detailId) DetailMessage = "";
